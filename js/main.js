@@ -537,7 +537,7 @@ export function mainInit() {
                         scrub: true,
                     },
                 });
-                gsap.to(circle.querySelector('.mwg003-card'), {
+                gsap.to(circle.querySelector('.fwd-component-card'), {
                     rotation: rot,
                     y: '-50%',
                     ease: 'power1.out',

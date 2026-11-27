@@ -849,10 +849,10 @@ body.contact-modal-open .modal-container  {
     min-width: 0;
 }
 
-/* mwg003-card is absolutely positioned for the desktop scroll effect;
+/* swiper card content is absolutely positioned for the desktop scroll effect;
    reset it to sit in the flow inside slides. Keep the aspect ratio, since the
    card's image layer is absolute and would otherwise give it no height. */
-.swiper .mwg003-card {
+.swiper .swiper-slide > div {
     position: relative;
     transform: none;
     top: auto;
