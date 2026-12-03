@@ -53,7 +53,7 @@ Ticket: <link>
 
 ## 2026-12-02 — Add CLAUDE.md and handoff log
 
-**Repo state:** branch `main`. New untracked files `CLAUDE.md` and `handoff.md`; not committed.
+**Repo state:** branch `main`. `CLAUDE.md`, `handoff.md` and `.gitignore` committed in `cab2970`. Later edits to `handoff.md` are not committed.
 
 ### ✅ Done — Create CLAUDE.md
 - Wrote `CLAUDE.md`: what the repo is (Webflow custom code served by jsDelivr), deploy flow (push to `main` + purge workflow), `js/script-loader.js` module architecture, library globals, selector and breakpoint conventions, and `dev/` marked as legacy.
@@ -63,6 +63,12 @@ Ticket: <link>
 - Added webhook `https://hook.eu2.make.com/9ktt8vbr2311a6191i8g9evki4hbijk9` (copied from the `fwd-hubspot-form` test project) to "Send to" on the form block `fwd-landing-modal-form-container` inside the **New Marketing LP Form** component in `forwwward-studio-dev`. Confirmed it was still there after reloading the Designer. Not published.
 - **Open:** opening the component from the Components panel accidentally added 3 extra "New Marketing LP Form" instances at the bottom of Body on page "Outstanding Websites (NEW)", after `fwd-cursor-container`. They need deleting before publishing. Keep the original inside its `fwd-section`.
 - **Open:** the Make scenario needs re-mapping. The LP form sends `yourname`, `youremail`, `yourcompanyname`, `Message`, `formID`, `formname`, `source-page` and `navigation-journey`, and its form name is "Marketing Landing Page". The test form sent `firstname`, `lastname`, `email`, `company` and `message`, and was named "Contact Form".
+
+### 🟡 In progress — LP form won't submit on /outstanding-websites-v2
+- Root cause (confirmed on the staging site with a browser test, nothing submitted): custom code at the end of the page body sets the hidden required `formname` field by id for `#Marketing-Landing-Page-Form-modal`, `-Form-2` and `-Form-3`. `-Form-2` doesn't exist on this page, so the script throws `TypeError: Cannot set properties of null` and never sets `-Form-3`, which is the "Book my call" form. The browser then silently blocks submit because a hidden required field is empty.
+- Fix: null-check each element in that custom code (snippet given in chat). Not applied yet.
+- Also found: `js/hero-showreel.js:109` (`pauseIcon.style.display`) throws on this page because `.hero_video_wrapper` exists but `#pause-icon` doesn't. That stops `script-loader.js` after `heroShowreelInit()`, so none of the later modules run on this page (navigation, swiper, form validation, reveals, services, parallax). Not fixed.
+- The site loads `script-loader.js` pinned to commit `e970c2f` instead of `@main`.
 
 ### Environment notes
 - Playwright MCP writes snapshots and screenshots to `.playwright-mcp/` in the repo root. This session's files were deleted, and `.gitignore` now excludes that folder.
