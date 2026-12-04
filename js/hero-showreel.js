@@ -17,22 +17,21 @@ export function heroShowreelInit() {
                     ease: 'power2.out'
                 });
 
-                const videoSection = document.querySelector('#section_video');
                 const heroContainer = document.querySelector('.fwd-container.fwd-hero');
-                let showreelRefEl = document.querySelector('.showreel_ref');
+                const heroEl = document.querySelector('.fwd-hero');
+                let videoContainer = document.querySelector('.section_hero_followup_container');
+
+                if (!heroContainer || !heroEl || !videoContainer) {
+                    console.warn("heroShowreel: missing hero / followup container, skipping scroll animation");
+                    return;
+                }
 
                 const initVideoSize = 288; // 18rem in px
                 // map to val 0-1, relative to container
                 let mappedVideoSize = (initVideoSize / heroContainer.offsetWidth);
 
-                let currentScaleVal = mappedVideoSize;
+                let endY = - heroEl.offsetHeight;
 
-                let endY = - videoSection.offsetHeight + Math.abs(window.innerHeight - showreelRefEl.getBoundingClientRect().bottom) - window.scrollY;
-
-                endY = - document.querySelector('.fwd-hero').offsetHeight;
-                // let videoEndY = (window.innerHeight - showreelRefEl.getBoundingClientRect().bottom);
-
-                let videoContainer = document.querySelector('.section_hero_followup_container');
                 let videoWidth = videoContainer.clientWidth;
 
 
@@ -106,27 +105,17 @@ export function heroShowreelInit() {
         const pauseIcon = document.getElementById("pause-icon");
 
         let isFirstClick = true; // Track if this is the first click
-        pauseIcon.style.display = "none";
 
-        videoElement.addEventListener("click", function () {
-            if (isFirstClick) {
+        if (videoElement && playIcon && pauseIcon) {
+            pauseIcon.style.display = "none";
 
-                console.log("this is the video", videoElement);
+            videoElement.addEventListener("click", function () {
+                if (isFirstClick) {
 
-                // If this is the first click, reset the video and start playing
-                videoElement.currentTime = 0;
-                // videoElement.muted = false;
-                videoElement.play().catch(err => console.error("Playback failed:", err));
+                    console.log("this is the video", videoElement);
 
-                fadeAudioIn(videoElement, 1.5);
-
-                playIcon.style.display = "none";
-                pauseIcon.style.display = "flex";
-
-                isFirstClick = false;
-            } else {
-
-                if (videoElement.muted) {
+                    // If this is the first click, reset the video and start playing
+                    videoElement.currentTime = 0;
                     // videoElement.muted = false;
                     videoElement.play().catch(err => console.error("Playback failed:", err));
 
@@ -134,49 +123,63 @@ export function heroShowreelInit() {
 
                     playIcon.style.display = "none";
                     pauseIcon.style.display = "flex";
+
+                    isFirstClick = false;
                 } else {
-                    fadeAudioOut(videoElement, .5);
-                    // videoElement.muted = true;
 
-                    // can't pause right away, otherwise audio fade-out won't be heard
-                    setTimeout(() => {
-                        videoElement.pause();
-                    }, 500);
+                    if (videoElement.muted) {
+                        // videoElement.muted = false;
+                        videoElement.play().catch(err => console.error("Playback failed:", err));
 
-                    playIcon.style.display = "flex";
-                    pauseIcon.style.display = "none";
+                        fadeAudioIn(videoElement, 1.5);
+
+                        playIcon.style.display = "none";
+                        pauseIcon.style.display = "flex";
+                    } else {
+                        fadeAudioOut(videoElement, .5);
+                        // videoElement.muted = true;
+
+                        // can't pause right away, otherwise audio fade-out won't be heard
+                        setTimeout(() => {
+                            videoElement.pause();
+                        }, 500);
+
+                        playIcon.style.display = "flex";
+                        pauseIcon.style.display = "none";
+                    }
                 }
-            }
 
-            if (window.innerWidth >= 1024) {
-                lenis.scrollTo('#section_video', {
-                    duration: 2,
+                if (window.innerWidth >= 1024 && window.lenis && document.querySelector('#section_video')) {
+                    window.lenis.scrollTo('#section_video', {
+                        duration: 2,
+                    });
+                }
+            });
+
+
+            // SOUND FADE utility functions with gsap
+            function fadeAudioIn(videoElement, duration = 0.5) {
+                videoElement.muted = false;
+                videoElement.volume = 0;
+
+                gsap.to(videoElement, {
+                    volume: 1,
+                    duration: duration,
+                    ease: "power2.inOut"
                 });
             }
-        });
 
-        // SOUND FADE utility functions with gsap
-        function fadeAudioIn(videoElement, duration = 0.5) {
-            videoElement.muted = false;
-            videoElement.volume = 0;
-
-            gsap.to(videoElement, {
-                volume: 1,
-                duration: duration,
-                ease: "power2.inOut"
-            });
-        }
-
-        function fadeAudioOut(videoElement, duration = 0.5) {
-            gsap.to(videoElement, {
-                volume: 0,
-                duration: duration,
-                ease: "power2.inOut",
-                onComplete: () => {
-                    videoElement.muted = true;
-                    videoElement.volume = 1; // Reset for next unmute
-                }
-            });
+            function fadeAudioOut(videoElement, duration = 0.5) {
+                gsap.to(videoElement, {
+                    volume: 0,
+                    duration: duration,
+                    ease: "power2.inOut",
+                    onComplete: () => {
+                        videoElement.muted = true;
+                        videoElement.volume = 1; // Reset for next unmute
+                    }
+                });
+            }
         }
 
 
@@ -184,15 +187,15 @@ export function heroShowreelInit() {
         const videoContainer = document.querySelector('.hero_video_container');
         const videoCursorContainer = document.querySelector('.home-video-cursor');
 
-        const videoCursorButtons = document.querySelectorAll('.hero-video-play-icon-wrapper');
+        if (videoContainer && videoCursorContainer) {
+            videoContainer.addEventListener('mouseover', () => {
+                videoCursorContainer.classList.add('visible');
+            });
 
-        videoContainer.addEventListener('mouseover', () => {
-            videoCursorContainer.classList.add('visible');
-        });
-
-        videoContainer.addEventListener('mouseout', () => {
-            videoCursorContainer.classList.remove('visible');
-        });
+            videoContainer.addEventListener('mouseout', () => {
+                videoCursorContainer.classList.remove('visible');
+            });
+        }
 
     } // if videoWrapper
 }

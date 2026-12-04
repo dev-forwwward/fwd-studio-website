@@ -68,6 +68,7 @@ export function mainInit() {
     //-----------------------------------------------
     // Lenis Smooth Scroll Setup
     lenis = new Lenis();
+    window.lenis = lenis; // expose for other modules (e.g. hero-showreel.js)
     //lenis.on("scroll", (e) => {});
 
     function raf(time) {
