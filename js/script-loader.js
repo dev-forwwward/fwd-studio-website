@@ -12,6 +12,7 @@ import { swiperInit } from './swiper.js';
 import { tabHoverInit } from './tab-hover.js';
 import { servicesInit } from './services.js';
 import { parallaxInit } from './parallax.js';
+import { rowAutoScrollInit } from './row-auto-scroll.js';
 
 mainInit();
 heroShowreelInit();
@@ -27,5 +28,6 @@ modalScriptInit();
 articleReveal();
 servicesInit();
 parallaxInit();
+rowAutoScrollInit();
 
 console.log("PRD - Loading main scripts loader");

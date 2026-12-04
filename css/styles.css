@@ -886,3 +886,32 @@ body.contact-modal-open .modal-container  {
         opacity: 1;
     }
 }
+/*
+*   ROW AUTO SCROLL
+*   js/row-auto-scroll.js clones each row inside its .row-carousel-list and slides the list.
+*   The parent container (.fwd-landing-selected-work-container) has align-items: center, which
+*   makes the grid container shrink-wrap its content. With two rows per list that content is
+*   twice as wide, and since the rows are width: 150% of the list, everything grows and is
+*   re-centered off-screen. Give the grid container (and so the lists) a fixed width instead.
+*/
+.row-carousel-container {
+    overflow-x: clip;
+}
+
+.row-carousel-container .fwd-selected-work-grid-container {
+    width: 100%;
+    align-self: stretch;
+}
+
+.row-carousel-list {
+    display: flex;
+    flex-wrap: nowrap;
+    width: 100%;
+    min-width: 0;
+    will-change: transform;
+}
+
+/* both copies of the row keep their own width (150% of the list) instead of shrinking */
+.row-carousel-list > .fwd-mkt-selected-work-grid-row {
+    flex: 0 0 auto;
+}
