@@ -51,6 +51,21 @@ Ticket: <link>
 
 ---
 
+## 2026-12-04 — Fix swiper regression in styles.css
+
+**Repo state:** branch `main`, uncommitted changes in `css/styles.css` (this fix) and `js/form.js` (unrelated, from before). Not committed or pushed, so not live.
+
+### ✅ Done — Scope About-cards slider reset to its own swiper
+- Diffed the pinned Webflow hash `e970c2f` (working) against `main`: `js/swiper.js` is identical; only `css/styles.css` and `js/main.js` differ.
+- Cause: commit `f0ca287` widened `.swiper .mwg003-card` to `.swiper .swiper-slide > div`, which forced `position: relative`, `width: 100%`, `height: auto`, `aspect-ratio: 0.75` and `transform: none` on the first child div of every slide in every swiper.
+- Fix: selector is now `.is-about-cards-swiper .swiper-slide > div` in `css/styles.css` (~line 855). Checked with `git diff` only; not yet tested on localhost or staging.
+- **Open:** test on localhost: testimonials, case, marketing LP and About sliders.
+- **Open:** commit and push to deploy (push to `main` is a production deploy). The Webflow custom code is still pinned to `e970c2f`; move it to the new hash or `@main` after the push.
+- **Open:** `f0ca287` also renamed `.mwg003-card` to `.fwd-component-card` in `js/main.js:540`. Confirm in the Webflow Designer that the element has that class; if not, the circle rotation animation silently does nothing.
+
+### Environment notes
+- Forwwward Studio site in Webflow: ID `64e4df4b5857407e7ec7bbe5`, short name `forwwward-studio-dev`. Similar names to avoid: "Forwwward Studio Backup - 27-04-26" and "Forwwward Studio - Bernardo play".
+
 ## 2026-12-02 — Add CLAUDE.md and handoff log
 
 **Repo state:** branch `main`. `CLAUDE.md`, `handoff.md` and `.gitignore` committed in `cab2970`. Later edits to `handoff.md` are not committed.

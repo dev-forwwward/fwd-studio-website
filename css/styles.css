@@ -852,7 +852,7 @@ body.contact-modal-open .modal-container  {
 /* swiper card content is absolutely positioned for the desktop scroll effect;
    reset it to sit in the flow inside slides. Keep the aspect ratio, since the
    card's image layer is absolute and would otherwise give it no height. */
-.swiper .swiper-slide > div {
+.is-about-cards-swiper .swiper-slide > div {
     position: relative;
     transform: none;
     top: auto;
