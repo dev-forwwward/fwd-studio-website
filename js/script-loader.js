@@ -13,8 +13,10 @@ import { tabHoverInit } from './tab-hover.js';
 import { servicesInit } from './services.js';
 import { parallaxInit } from './parallax.js';
 import { rowAutoScrollInit } from './row-auto-scroll.js';
+import { youIfDirectedInit } from './you-if-directed.js';
 
 mainInit();
+youIfDirectedInit(); // right after mainInit: independent of the other modules, so a throw in one of them can't stop it
 heroShowreelInit();
 projectListInit();
 navigationInit();

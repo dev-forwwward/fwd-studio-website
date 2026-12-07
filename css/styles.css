@@ -958,3 +958,34 @@ body.contact-modal-open .modal-container  {
 .row-carousel-list > .fwd-mkt-selected-work-grid-row {
     flex: 0 0 auto;
 }
+
+/*
+*   YOU, IF DIRECTED
+*   js/you-if-directed.js draws the animation into the two empty SVGs inside .fw-yid
+*   (HtmlEmbed on /outstanding-websites-v2). Desktop SVG above 767px, mobile SVG at 767px and below.
+*/
+.fw-yid {
+    width: 100%;
+    font-family: 'Questrial', sans-serif;
+}
+
+.fw-yid__svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+}
+
+.fw-yid__svg--m {
+    display: none;
+}
+
+@media (max-width: 767px) {
+    .fw-yid__svg--d {
+        display: none;
+    }
+
+    .fw-yid__svg--m {
+        display: block;
+    }
+}
