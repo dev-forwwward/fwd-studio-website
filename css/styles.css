@@ -843,6 +843,11 @@ body.contact-modal-open .modal-container  {
     opacity: 1;
 }
 
+/* TEXT HIGHLIGHT ON SCROLL */
+.fwd-text-scroll-highlight.highlight-text {
+    color: var(--neutral--900);
+}
+
 /* COUNTER NUMBER ROTATION REVEAL */
 .fwd-stats-collection-item .span-clone {
     position: absolute;

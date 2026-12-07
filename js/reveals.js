@@ -849,16 +849,16 @@ export function revealsInit() {
                 }, "<");
         }
 
-        const beyondSection = document.querySelector(".fwd-beyond-section");
+        const textScrollHighlight = document.querySelector(".fwd-text-scroll-highlight-container");
 
-        if (beyondSection) {
-            let beyondTexts = document.querySelectorAll(".fwd-beyond-section .fwd-h1-style");
-
+        if (textScrollHighlight) {
+            let beyondTexts = document.querySelectorAll(".fwd-beyond-section .fwd-h1-style, .fwd-text-scroll-highlight-container .fwd-text-scroll-highlight");
+console.log('SADSAGFSGFDDSGHFD');
             beyondTexts.forEach((text) => {
                 ScrollTrigger.create({
                     trigger: text,
                     start: 'top 50%',
-                    end: 'top 38%',
+                    end: 'bottom 50%',
                     onEnter: () => {
                         text.classList.add("highlight-text");
                     },
