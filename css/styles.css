@@ -139,6 +139,49 @@ button:focus {
     pointer-events: none;
 }
 
+/*
+* BUTTONS
+*
+* CSS version of the Webflow hover interactions "Btn Hover Primary" (IN/OUT) and
+* "Btn Hover Secondary" (IN/OUT). In Webflow those are bound to individual elements, not to
+* the class, so any button without its own interaction (new pages, copied sections, e.g.
+* /outstanding-websites-v2) never got the effect. These rules apply to every button instead.
+*
+*   arrow    (.fwd-button-arrow)    slides 6px to the right
+*   gradient (.fwd-button-gradient) drops 2px and fades to .25 opacity (only in buttons that have it)
+*
+* The Webflow interactions are still in place. Both end at the same values, so they don't
+* conflict; once they are removed this is all that is left.
+* Icon-only buttons (.fwd-icon-only) are excluded: the interaction was never bound to them.
+* Hover-only on devices that really hover, so touch screens don't get a stuck hover state.
+*/
+
+/* resting state / hover out: delay 100ms, same as the interaction */
+.fwd-button .fwd-button-arrow,
+.fwd-landing-button .fwd-button-arrow {
+    transition: transform 400ms ease 100ms;
+}
+
+.fwd-button .fwd-button-gradient,
+.fwd-landing-button .fwd-button-gradient {
+    transition: transform 600ms linear 100ms, opacity 1000ms ease 100ms;
+}
+
+@media (hover: hover) {
+
+    .fwd-button:not(.fwd-icon-only):hover .fwd-button-arrow,
+    .fwd-landing-button:hover .fwd-button-arrow {
+        transform: translateX(6px);
+    }
+
+    .fwd-button:not(.fwd-icon-only):hover .fwd-button-gradient,
+    .fwd-landing-button:hover .fwd-button-gradient {
+        transform: translateY(2px);
+        opacity: .25;
+        transition: transform 600ms ease 100ms, opacity 1000ms ease 100ms;
+    }
+}
+
 /* LENIS SCROLL */
 html.lenis {
     height: auto;
