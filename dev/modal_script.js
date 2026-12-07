@@ -1,6 +1,6 @@
 document.addEventListener("DOMContentLoaded", () => {
     let hasModalButton = document.querySelector(".has-modal-button");
-    let modalBtns = document.querySelectorAll(".fwd-button-modal");
+    let modalBtns = document.querySelectorAll(".fwd-button-modal, .fwd-button[opens-modal='1']");
 
     if (modalBtns.length > 0) {
         
