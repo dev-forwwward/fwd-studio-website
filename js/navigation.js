@@ -2,22 +2,24 @@
 // NAVIGATION
 
 export function navigationInit() {
-    let burger = document.querySelector(".fwd-menu-hamburger-wapper");
-    let navBar = document.querySelector(".fwd-navbar");
+  let burger = document.querySelector(".fwd-menu-hamburger-wapper");
+  let navBar = document.querySelector(".fwd-navbar");
 
-    if (burger) {
-      burger.addEventListener("click", function () {
-        console.log("Burger menu click");
+  if (burger) {
+    burger.addEventListener("click", function () {
+      console.log("Burger menu click");
 
-        navBar.classList.toggle("is-open");
-        document.querySelector("body").classList.toggle("overflow-hidden");
-      });
-    }
+      navBar.classList.toggle("is-open");
+      document.querySelector("body").classList.toggle("overflow-hidden");
+    });
+  }
 
+  if (navBar) {
     window.addEventListener("resize", function () {
       if (window.innerWidth >= 769) {
         document.querySelector("body").classList.remove("overflow-hidden");
         navBar.classList.remove("is-open");
       }
     });
+  }
 }
