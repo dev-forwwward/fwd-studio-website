@@ -996,6 +996,7 @@ document.addEventListener("DOMContentLoaded", () => {
             scrollTrigger: {
                 trigger: ".fwd-stats-collection",
                 start: "top bottom",
+                // markers: true,
                 scrub: false
             }
         }).from(".fwd-landing-success-stories-header span", {

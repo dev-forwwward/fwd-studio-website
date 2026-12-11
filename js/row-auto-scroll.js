@@ -10,6 +10,9 @@ export function rowAutoScrollInit() {
     // whole list by the distance between the two copies, then loop. Duration =
     // distance / SPEED, so the visual speed (px/s) stays constant whatever the width.
     const ROW_CAROUSEL_SPEED = 20; // pixels per second
+    // The .right rows start this far along their loop on page load (0.25 = 25% of the
+    // distance between the two copies), so they begin ahead of the .left rows.
+    const RIGHT_ROW_START_OFFSET = 0.25;
 
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
@@ -22,12 +25,11 @@ export function rowAutoScrollInit() {
         }
 
         let tween = null;
-        let fadeTween = null;
+        let firstBuild = true;
         let clone = null;
 
         const build = () => {
             tween?.kill();
-            fadeTween?.kill();
             clone?.remove();
             gsap.set(list, { x: 0 });
             row.style.marginLeft = '';
@@ -38,8 +40,8 @@ export function rowAutoScrollInit() {
             // The two copies sit side by side: layout (display:flex, no shrink, fixed list
             // width) lives in css/styles.css under "ROW AUTO SCROLL".
             clone = row.cloneNode(true);
-            // The reveal animations (reveals.js) set inline opacity/transform on
-            // .fwd-sequence-el rows and their children. Don't inherit those.
+            // Rows are never faded (reveals.js skips .row-carousel-list), but drop any
+            // inline styles and the sequence class so the clone starts clean.
             clone.removeAttribute('style');
             clone.classList.remove('fwd-sequence-el');
             clone.querySelectorAll('[style]').forEach(el => {
@@ -67,16 +69,6 @@ export function rowAutoScrollInit() {
                 return;
             }
 
-            // Hide the clone until the original has been revealed by the page animation
-            gsap.set(clone, { opacity: 0 });
-            fadeTween = gsap.to(clone, {
-                opacity: 1,
-                duration: 0.6,
-                delay: 1.2,
-                clearProps: 'opacity',
-                scrollTrigger: { trigger: list, start: 'top bottom', once: true }
-            });
-
             tween = gsap.fromTo(list,
                 { x: direction === 1 ? -distance : 0 },
                 {
@@ -86,6 +78,10 @@ export function rowAutoScrollInit() {
                     repeat: -1
                 }
             );
+
+            // Page load only: later rebuilds (resize) start from the normal position
+            if (firstBuild && direction === 1) tween.progress(RIGHT_ROW_START_OFFSET);
+            firstBuild = false;
         };
 
         build();
