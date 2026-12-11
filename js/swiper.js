@@ -93,7 +93,7 @@ export function swiperInit() {
                     // desktop
                     992: {
                         slidesPerView: "3.2",
-                        spaceBetween: "48px",
+                        spaceBetween: "24px",
                         //spaceBetween: "2%",
                     },
                 },
