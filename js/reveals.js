@@ -853,7 +853,7 @@ export function revealsInit() {
 
         if (textScrollHighlight) {
             let beyondTexts = document.querySelectorAll(".fwd-beyond-section .fwd-h1-style, .fwd-text-scroll-highlight-container .fwd-text-scroll-highlight");
-console.log('SADSAGFSGFDDSGHFD');
+
             beyondTexts.forEach((text) => {
                 ScrollTrigger.create({
                     trigger: text,
@@ -1089,6 +1089,49 @@ console.log('SADSAGFSGFDDSGHFD');
             }
 
         }
+
+
+
+        // MKT PAGE - BAR LOADER TIMELINE
+        const barLoaderSections = document.querySelectorAll("[multi-bar-load-timeline]");
+
+        if (barLoaderSections.length > 0) {
+            // Build the triggers only once images are loaded: with unloaded images the section sits too high,
+            // so "top 45%" is already passed and the animation plays before the user scrolls to it.
+            preloadImages.then(() => {
+                barLoaderSections.forEach((section) => {
+                    let barLoaderTimeline = gsap.timeline({
+                        scrollTrigger: {
+                            trigger: section,
+                            start: "top 45%",
+                            end: "bottom bottom",
+                            toggleActions: "play none none none"
+                        }
+                    });
+
+                    // Skip containers without a bar element (gsap would only warn and never set .active)
+                    const barContainers = Array.from(section.querySelectorAll("[bar-load-container]"))
+                        .filter((container) => container.querySelector("[bar-load-el]"));
+
+                    barContainers.forEach((container, index) => {
+                        barLoaderTimeline.to(container.querySelector("[bar-load-el]"), {
+                            // Delay only before the first bar so the highlight hands off without a gap
+                            delay: index === 0 ? .5 : 0,
+                            width: "100%",
+                            duration: 1.25,
+                            ease: "power1.out",
+                            // onStart clears the previous .active; the last bar stays highlighted
+                            onStart: () => {
+                                section.querySelector("[bar-load-container].active")?.classList.remove("active");
+                                container.classList.add("active");
+                            }
+                        });
+                    });
+                });
+                ScrollTrigger.refresh();
+            });
+        }
+
 
     }); // fonts loader
 }

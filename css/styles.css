@@ -994,3 +994,19 @@ body.contact-modal-open .modal-container  {
         display: block;
     }
 }
+
+
+/*
+*   MKT PAGE - BAR LOADER TIMELINE
+*/
+[bar-load-container].active .fwd-overline {
+    color: var(--neutral--600);
+}
+
+[bar-load-container].active .fwd-mkt-phasetitle {
+    color: var(--neutral--900);
+}
+
+[bar-load-container].active .fwd-mkt-phasedescription {
+    color: var(--neutral--600);
+}
