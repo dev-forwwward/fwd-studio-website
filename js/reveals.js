@@ -1091,6 +1091,43 @@ export function revealsInit() {
         }
 
 
+        // MKT PAGE - BAR LOADER (SINGLE)
+        const barLoaderSingleSections = document.querySelectorAll("[load-bar-section]");
+
+        if (barLoaderSingleSections.length > 0) {
+            // Build the triggers only once images are loaded (see the timeline block below)
+            preloadImages.then(() => {
+                barLoaderSingleSections.forEach((section) => {
+                    const bar = section.querySelector("[load-bar-el]");
+                    if (!bar) return;
+
+                    // trigger/start/end/toggleActions must live inside `scrollTrigger`;
+                    // directly on the timeline they are ignored and the bar plays on load.
+                    gsap.timeline({
+                        scrollTrigger: {
+                            trigger: section,
+                            start: "top 45%",
+                            end: "bottom bottom",
+                            toggleActions: "play none none none"
+                        }
+                    })
+                    .fromTo(bar, {
+                        opacity: 0,
+                    }, {
+                        opacity: 1,
+                        duration: .25,
+                    }).fromTo(bar, {
+                        width: "0%"
+                    }, {
+                        width: "100%",
+                        duration: 2,
+                        ease: "power1.out"
+                    });
+                });
+                ScrollTrigger.refresh();
+            });
+        }
+
 
         // MKT PAGE - BAR LOADER TIMELINE
         const barLoaderSections = document.querySelectorAll("[multi-bar-load-timeline]");

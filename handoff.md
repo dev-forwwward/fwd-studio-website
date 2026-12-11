@@ -51,6 +51,22 @@ Ticket: <link>
 
 ---
 
+## 2026-12-11 — Review and fix the MKT bar loader timeline
+
+**Repo state:** branch `main`, uncommitted changes in `css/styles.css` and `js/reveals.js` (plus the user's earlier edits in the same files). Not committed or pushed, so not live. Webflow was not reached this session: the claude.ai Webflow connector needs sign-in through `/mcp`.
+
+### ✅ Done — `[multi-bar-load-timeline]` block in `js/reveals.js` (~1095-1125) and its CSS
+- Removed `markers: true` (debug flag).
+- Highlight is now continuous: `delay: .5` only on the first bar, and the per-bar `onComplete` that removed `.active` is gone (`onStart` already clears the previous one). Side effect: the last bar stays highlighted at the end.
+- Containers without a `[bar-load-el]` are filtered out before building the timeline.
+- `css/styles.css` ("MKT PAGE - BAR LOADER TIMELINE"): native nested rule flattened to three plain selectors for older browsers.
+- **Checked:** `node --check` on `js/reveals.js` only; not run in a browser.
+- 🟡 **Bar animation already finished when scrolling to it (reported on localhost, 2026-12-11).** Hypothesis, not confirmed in a browser: the trigger was created in `document.fonts.ready` before images loaded, so the section sat too high and `top 45%` was already passed. Change: the triggers are now built inside `preloadImages.then(...)` followed by `ScrollTrigger.refresh()`. **Open:** retest on localhost; if it still finishes early, check the scroll position and trigger `start` in the console (the cause could be Lenis/preloader timing or a layout shift from another reveal).
+- ✅ **Same revision applied to `[load-bar-section]` (single bar, `js/reveals.js` ~1094-1117).** The `trigger`/`start`/`end`/`toggleActions` options were set on the timeline itself instead of inside `scrollTrigger: {}`, so no ScrollTrigger existed and the bar played on load. Now inside `scrollTrigger`, built after `preloadImages`, skips sections without `[load-bar-el]`, then `ScrollTrigger.refresh()`. Syntax-checked only, not run in a browser.
+- **Open:** one trigger plays all bars from `top 45%` of the section. If the containers stack on tablet/mobile, later bars animate off-screen. Needs the markup checked in the Designer (not done) and possibly per-container triggers on mobile.
+- **Open:** no `ScrollTrigger.refresh()` after images load, so late layout shifts can move the trigger point until the window `load` refresh.
+- **Open:** confirm whether the last bar should stay highlighted, and whether the `.fwd-overline` / phase text colours need a transition (none in the repo).
+
 ## 2026-12-07 — Move "You, if directed" embed code into the repo
 
 **Repo state:** branch `main`, equal to `origin/main` at `cc5e9f8` ("Added New Mkt page graphics embed", committed and pushed by the user; contains the CSS/JS extraction below). Uncommitted: `handoff.md` and `js/reveals.js` (user's edit, see the review item). One Webflow edit, saved in the Designer, **not published** (see below).
