@@ -51,6 +51,37 @@ Ticket: <link>
 
 ---
 
+## 2026-12-12 — Connect website forms to HubSpot via Make
+
+**Repo state:** branch `docs/handoff-hubspot-make` (from `origin/main` 6fae00d), no code changes. Only this `handoff.md` entry, via PR. All integration changes were made in Make, Webflow and HubSpot.
+
+### ✅ Done — LP form on /outstanding-websites-v2 → HubSpot
+- Route chosen: Webflow site webhook → Make → HubSpot (user decision; not the Webflow HubSpot app).
+- Make connection "FWD website" (Webflow, id 6559054) reauthorized by the user to include site `forwwward-studio-dev` (`64e4df4b5857407e7ec7bbe5`).
+- New Make hook "FWD website (dev site) – form submission" (id 4584112), Webflow `form_submission` on the dev site.
+- Scenario 10074215 renamed "FWD | Webflow Forms → HubSpot", trigger switched from the test-site hook (4477785) to 4584112. Filter passes form name "Marketing Landing Page" (needs `youremail`) or "Contact Form" (needs `email`).
+- Mapping: `youremail`→email, `yourname` split into firstname/lastname, `yourcompanyname`→company, `Message`→message. Deal named `<company or email> — <form name> — <date>`, description holds message + `formname` + `source-page` + `navigation-journey` (no HubSpot properties exist for those). The CRM POST step (forwwward-crm.vercel.app) gets the same values.
+- Verified with one approved test submission on staging (2026-12-12 09:26 UTC): Make run SUCCESS, HubSpot contact 952451693768 and deal 554324203751 created with correct values.
+- Page footer `formname` fix was already published by someone before this session (null-checks + fallback). Confirmed on the live page.
+- Test contact and deal deleted in HubSpot (restorable delete, recycle bin 90 days); search confirms both gone.
+- **Open:** delete the test lead in the Forwwward CRM app (`test+make-lp@forwwward.studio`). Claude has no access.
+- **Open:** contacts end up at lifecycle "opportunity" (HubSpot bumps it when the deal is created). The scenario sets "lead" first; if a contact is already past lead, HubSpot may reject the backwards change.
+- **Open:** the old test-site hook 4477785 is no longer attached to any scenario; old inactive scenario 4246217 "Integration Webflow" still holds hook 1908022. Both can be deleted.
+- Blueprint backup from before the change: scratchpad only (not durable). Make keeps its own scenario version history.
+
+### ✅ Done — Designer cleanup on "Outstanding Websites (NEW)"
+- Stray instances: already gone before this step. Body now ends with `fwd-cursor-container`. The page has 2 "New Marketing LP Form" instances (modal + bottom section) and 2 old "Marketing LP Form" instances in hidden sections.
+- "Send to" on a Webflow form lists **site-level webhooks**, not a per-form action. The old `9ktt8…` Make hook was registered on the dev site, so every dev-site form was also sending to that orphaned hook. Deleted it from Send to (Webflow deletes it site-wide). Send to now: Webflow, Email Notifications, `uwq9s…` (hook 4584112).
+- Form action is empty (method GET, redirect `/thank-you`), so Webflow handles submissions natively. Webhooks are site settings, not publish-dependent: no publish needed for this.
+- Webflow MCP Bridge App was launched in a Designer tab to do this; it needs relaunching in future sessions.
+
+### ⏸ Not started — Other site forms
+- Other forms using `yourname`/`youremail`: "Forwwward Website - Form Nav Modal" (~40 pages), "Form Contact Page" (message field `Field`), "Marketing page form modal", "Webflow page form", UX/UI forms, "Branding Page Form" (`Name`). To add one: add its form name to the scenario filter and map its message field (e.g. `Field`). Decide whether name+email-only forms should also create a deal.
+
+### Environment notes
+- Make: zone eu2, org 3337783, team 1532311. Webflow dev site id `64e4df4b5857407e7ec7bbe5`, page "Outstanding Websites (NEW)" id `6b096ad9fcfcf22109488fab`. HubSpot portal 149667644 (EU1).
+- Make's Webflow OAuth popup opens outside the Claude tab group: the user must complete it.
+
 ## 2026-12-11 — Review and fix the MKT bar loader timeline
 
 **Repo state:** branch `main`, uncommitted changes in `css/styles.css` and `js/reveals.js` (plus the user's earlier edits in the same files). Not committed or pushed, so not live. Webflow was not reached this session: the claude.ai Webflow connector needs sign-in through `/mcp`.
