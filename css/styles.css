@@ -1014,14 +1014,127 @@ body.contact-modal-open .modal-container  {
 /*
 *   MKT PAGE - BAR LOADER TIMELINE
 */
-[bar-load-container].active .fwd-overline {
-    color: var(--neutral--600);
+/*
+*   [multi-bar-load-timeline] gets .active from js/reveals.js when it scrolls into view. Then, in a loop:
+*   bar 1 fills, bar 2 fills, bar 3 fills, hold, all reset. The phase whose bar is filling is highlighted.
+*   Hovering a [bar-load-container] pauses everything and highlights that phase.
+*
+*   Cycle = 20s = 2s lead-in + 3 x 5s fills + 5s hold. The keyframe percentages below are
+*   derived from it (2s = 10%, 7s = 35%, 12s = 60%, 17s = 85%,
+*   2s colour ramp = 10%). If the cycle changes, update --phase-loop AND the keyframes.
+*   Inactive text colour is `inherit` (those elements do not set a colour in Webflow).
+*/
+[multi-bar-load-timeline] {
+    --phase-loop: 20s;
+    --phase-fill-ease: cubic-bezier(.5, 1, .89, 1); /* ~ GSAP power1.out */
 }
 
-[bar-load-container].active .fwd-mkt-phasetitle {
-    color: var(--neutral--900);
+[multi-bar-load-timeline] .fwd-overline {
+    --phase-active: var(--neutral--600);
 }
 
-[bar-load-container].active .fwd-mkt-phasedescription {
-    color: var(--neutral--600);
+[multi-bar-load-timeline] .fwd-mkt-phasetitle {
+    --phase-active: var(--neutral--900);
+}
+
+[multi-bar-load-timeline] .fwd-mkt-phasedescription {
+    --phase-active: var(--neutral--600);
+}
+
+/* Bars */
+@keyframes phase-bar-1 {
+    0%, 10% { width: 0%; animation-timing-function: var(--phase-fill-ease); }
+    35%, 100% { width: 100%; }
+}
+
+@keyframes phase-bar-2 {
+    0%, 35% { width: 0%; animation-timing-function: var(--phase-fill-ease); }
+    60%, 100% { width: 100%; }
+}
+
+@keyframes phase-bar-3 {
+    0%, 60% { width: 0%; animation-timing-function: var(--phase-fill-ease); }
+    80.9524%, 100% { width: 100%; }
+}
+
+/* Phase text: highlighted while its bar fills, until the next phase starts (phase 3 holds to the end) */
+@keyframes phase-text-1 {
+    0%, 10% { color: inherit; }
+    14.2857%, 35% { color: var(--phase-active); }
+    38.0952%, 100% { color: inherit; }
+}
+
+@keyframes phase-text-2 {
+    0%, 33.3333% { color: inherit; }
+    38.0952%, 57.1429% { color: var(--phase-active); }
+    61.9048%, 100% { color: inherit; }
+}
+
+@keyframes phase-text-3 {
+    0%, 57.1429% { color: inherit; }
+    61.9048%, 100% { color: var(--phase-active); }
+}
+
+[multi-bar-load-timeline].active .fwd-mkt-phaseswrapper > [bar-load-container]:nth-child(1) [bar-load-el] {
+    animation: phase-bar-1 var(--phase-loop) linear infinite both;
+}
+
+[multi-bar-load-timeline].active .fwd-mkt-phaseswrapper > [bar-load-container]:nth-child(2) [bar-load-el] {
+    animation: phase-bar-2 var(--phase-loop) linear infinite both;
+}
+
+[multi-bar-load-timeline].active .fwd-mkt-phaseswrapper > [bar-load-container]:nth-child(3) [bar-load-el] {
+    animation: phase-bar-3 var(--phase-loop) linear infinite both;
+}
+
+[multi-bar-load-timeline].active .fwd-mkt-phaseswrapper > [bar-load-container]:nth-child(1) :is(.fwd-overline, .fwd-mkt-phasetitle, .fwd-mkt-phasedescription) {
+    animation: phase-text-1 var(--phase-loop) linear infinite both;
+}
+
+[multi-bar-load-timeline].active .fwd-mkt-phaseswrapper > [bar-load-container]:nth-child(2) :is(.fwd-overline, .fwd-mkt-phasetitle, .fwd-mkt-phasedescription) {
+    animation: phase-text-2 var(--phase-loop) linear infinite both;
+}
+
+[multi-bar-load-timeline].active .fwd-mkt-phaseswrapper > [bar-load-container]:nth-child(3) :is(.fwd-overline, .fwd-mkt-phasetitle, .fwd-mkt-phasedescription) {
+    animation: phase-text-3 var(--phase-loop) linear infinite both;
+}
+
+/* Hover: pause everything, highlight the hovered phase, dim the others. js/reveals.js adds
+   .is-paused to the section and .is-hovered to the phase after the pointer has stayed on it for
+   0.15s (HOVER_PAUSE_DELAY; CSS cannot delay animation-play-state, and :hover would be immediate). !important is needed
+   on the colours to beat the running animation, and on the pause because the `animation:` shorthand
+   rules above have higher specificity and would reset animation-play-state to running. */
+[multi-bar-load-timeline].active.is-paused [bar-load-el],
+[multi-bar-load-timeline].active.is-paused :is(.fwd-overline, .fwd-mkt-phasetitle, .fwd-mkt-phasedescription) {
+    animation-play-state: paused !important;
+}
+
+/* While paused, every bar (not only the hovered phase's) changes colour. The transition matches the
+   250ms colour transition the phase text already has. */
+[multi-bar-load-timeline].active [bar-load-el] {
+    transition: background-color 250ms ease;
+}
+
+[multi-bar-load-timeline].active.is-paused [bar-load-el] {
+    background-color: var(--neutral--500);
+}
+
+[multi-bar-load-timeline].active.is-paused [bar-load-container]:not(.is-hovered) :is(.fwd-overline, .fwd-mkt-phasetitle, .fwd-mkt-phasedescription) {
+    color: inherit !important;
+}
+
+[multi-bar-load-timeline].active [bar-load-container].is-hovered :is(.fwd-overline, .fwd-mkt-phasetitle, .fwd-mkt-phasedescription) {
+    color: var(--phase-active) !important;
+}
+
+/* Reduced motion: no loop, bars shown full */
+@media (prefers-reduced-motion: reduce) {
+    [multi-bar-load-timeline].active [bar-load-el] {
+        animation: none !important;
+        width: 100%;
+    }
+
+    [multi-bar-load-timeline].active :is(.fwd-overline, .fwd-mkt-phasetitle, .fwd-mkt-phasedescription) {
+        animation: none !important;
+    }
 }

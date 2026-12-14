@@ -1134,31 +1134,36 @@ export function revealsInit() {
             // so "top 45%" is already passed and the animation plays before the user scrolls to it.
             preloadImages.then(() => {
                 barLoaderSections.forEach((section) => {
-                    let barLoaderTimeline = gsap.timeline({
-                        scrollTrigger: {
-                            trigger: section,
-                            start: "top 45%",
-                            end: "bottom bottom",
-                            toggleActions: "play none none none"
-                        }
+                    // The bars and the phase highlight are a looping CSS animation (css/styles.css,
+                    // "MKT PAGE - BAR LOADER TIMELINE"). It starts when the section gets .active, and it
+                    // pauses on hover of a [bar-load-container]. Only the start is scroll-driven.
+                    ScrollTrigger.create({
+                        trigger: section,
+                        start: "top 45%",
+                        once: true,
+                        onEnter: () => section.classList.add("active")
                     });
 
-                    // Skip containers without a bar element (gsap would only warn and never set .active)
-                    const barContainers = Array.from(section.querySelectorAll("[bar-load-container]"))
-                        .filter((container) => container.querySelector("[bar-load-el]"));
+                    // Hover pause: CSS cannot delay animation-play-state, so the pointer must stay on a
+                    // phase for HOVER_PAUSE_DELAY before the section gets .is-paused (and the phase
+                    // .is-hovered), which the CSS keys on. Touch is ignored so a tap cannot leave it paused.
+                    const HOVER_PAUSE_DELAY = 150; // ms
+                    let hoverTimer;
 
-                    barContainers.forEach((container, index) => {
-                        barLoaderTimeline.to(container.querySelector("[bar-load-el]"), {
-                            // Delay only before the first bar so the highlight hands off without a gap
-                            delay: index === 0 ? .5 : 0,
-                            width: "100%",
-                            duration: 1.25,
-                            ease: "power1.out",
-                            // onStart clears the previous .active; the last bar stays highlighted
-                            onStart: () => {
-                                section.querySelector("[bar-load-container].active")?.classList.remove("active");
-                                container.classList.add("active");
-                            }
+                    section.querySelectorAll("[bar-load-container]").forEach((container) => {
+                        container.addEventListener("pointerenter", (e) => {
+                            if (e.pointerType === "touch") return;
+                            clearTimeout(hoverTimer);
+                            hoverTimer = setTimeout(() => {
+                                container.classList.add("is-hovered");
+                                section.classList.add("is-paused");
+                            }, HOVER_PAUSE_DELAY);
+                        });
+
+                        container.addEventListener("pointerleave", () => {
+                            clearTimeout(hoverTimer);
+                            container.classList.remove("is-hovered");
+                            section.classList.remove("is-paused");
                         });
                     });
                 });
