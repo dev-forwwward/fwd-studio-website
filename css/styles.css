@@ -867,6 +867,10 @@ body.contact-modal-open .modal-container  {
     display: inline-block;
 }
 
+.fwd-landing-success-stories-header span {
+    -webkit-text-fill-color: transparent;
+}
+
 
 /*
     Thank You Page
