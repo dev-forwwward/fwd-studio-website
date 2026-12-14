@@ -51,6 +51,28 @@ Ticket: <link>
 
 ---
 
+## 2026-12-14 — /outstanding-websites-v2: stats gradient and scroll pauses
+
+**Repo state:** branch `main`, uncommitted change in `js/reveals.js` (carried over, unrelated). No code or Webflow changes from this session, investigation only.
+
+### ✅ Done — Stats h2 gradient not visible on the live page
+- Site "Forwwward Studio" (`64e4df4b5857407e7ec7bbe5`), page `6b096ad9fcfcf22109488fab`. The h2s are in the **Stats Row** component (`cc98df33-6550-406e-0ec0-43ef9d399eab`), class `fwd-landing-success-stories-header`.
+- Cause: opaque `color: var(--neutral--400)` on the h2 and span paints over the `background-clip: text` gradient; no transparent text fill is set in Webflow or in `css/`. The user applied a fix and confirmed it works.
+
+### 🟡 In progress — Scroll pauses at ~2 points, then goes away
+- No scroll lock found: no Webflow interactions on the page, page custom code has no scroll logic, `lenis.stop()` is only commented out (`modal_script.js`), and the only pin is the hero one (`hero-showreel.js:45-66`, top of page).
+- Ruled out by the user: the bar loaders (`reveals.js:1094-1166`). With them commented out on localhost the stalls still happen, more than twice, each over 10 s.
+- No sticky/pinned elements on the page besides the hero pin: no `fwd-sticky`/`services*` classes on it.
+- Console output from a stall (user): wheel events keep firing, `defaultPrevented: false`, Lenis not stopped, no active pins, `body` overflow visible, and the wheel `target` was inside the form modal (`fwd-landing-form-modal-column-img`, `fwd-field-label`). The scrollbar stays put.
+- Likely cause (from Webflow styles + `css/styles.css:782-787`, not yet confirmed in a browser): the closed modal is only hidden with `opacity: 0; pointer-events: none` on `.modal-container` (fixed, full viewport, centered), but its child `.fwd-landing-form-modal-column-container` has `pointer-events: auto`, `overflow: auto`, `max-height: 90lvh` and `data-lenis-prevent="true"`. The invisible container sits under the pointer, Lenis ignores wheel events over it, and the wheel scrolls the container's own content until it runs out, then the page moves.
+- Fix applied in `css/styles.css` (~line 782), uncommitted and not pushed: `.modal-container { visibility: hidden; }` and `body.contact-modal-open .modal-container { visibility: visible; }`.
+- **Open:** not tested in a browser. Test on localhost (scroll over the previously stalling spots, then open and close the contact modal, check the close fade-out still plays). Optional quick check before: `document.querySelector('.modal-container').style.visibility='hidden'` in the console.
+
+### Environment notes
+- Component-internal elements need `scope_component_id` on `get_all_elements`; a plain `query_elements` on the page doesn't see inside component instances.
+
+---
+
 ## 2026-12-12 — Connect website forms to HubSpot via Make
 
 **Repo state:** branch `docs/handoff-hubspot-make` (from `origin/main` 6fae00d), no code changes. Only this `handoff.md` entry, via PR. All integration changes were made in Make, Webflow and HubSpot.

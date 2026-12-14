@@ -779,6 +779,17 @@ body.contact-modal-open .fwd-modal-close-btn:hover {
     opacity: 1;
 }
 
+/* Closed modal: opacity 0 alone leaves .fwd-landing-form-modal-column-container
+   (pointer-events: auto, overflow: auto, data-lenis-prevent) under the pointer, where it
+   swallows wheel events and stalls page scroll. visibility: hidden removes it from hit-testing. */
+.modal-container {
+    visibility: hidden;
+}
+
+body.contact-modal-open .modal-container {
+    visibility: visible;
+}
+
 body.contact-modal-open .modal-container  {
     background-color: rgba(0, 0, 0, .4);
     pointer-events: visible;
