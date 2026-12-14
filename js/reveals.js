@@ -1122,7 +1122,6 @@ export function revealsInit() {
                             ease: "power1.out"
                         });
                 });
-                ScrollTrigger.refresh();
             });
         }
 
@@ -1163,7 +1162,6 @@ export function revealsInit() {
                         });
                     });
                 });
-                ScrollTrigger.refresh();
             });
         }
 
