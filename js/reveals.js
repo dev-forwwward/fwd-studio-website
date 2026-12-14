@@ -1111,18 +1111,16 @@ export function revealsInit() {
                             toggleActions: "play none none none"
                         }
                     })
-                    .fromTo(bar, {
-                        opacity: 0,
-                    }, {
-                        opacity: 1,
-                        duration: .25,
-                    }).fromTo(bar, {
-                        width: "0%"
-                    }, {
-                        width: "100%",
-                        duration: 2,
-                        ease: "power1.out"
-                    });
+                        .from(bar, {
+                            opacity: 0,
+                            duration: .25,
+                        }).fromTo(bar, {
+                            width: "0%"
+                        }, {
+                            width: "100%",
+                            duration: 4,
+                            ease: "power1.out"
+                        });
                 });
                 ScrollTrigger.refresh();
             });
