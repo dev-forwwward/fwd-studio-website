@@ -53,14 +53,14 @@ Ticket: <link>
 
 ## 2026-12-16 — Per-LP thank-you page (/website-sprint → /tk-website-sprint)
 
-**Repo state:** branch `feature/lp-thank-you-pages` (from `origin/main` 72e7e87), one local commit (`js/form.js` + this handoff, which was copied from `feature/forms-hubspot-standard`). Not pushed, no PR. Untracked `.DS_Store` left alone.
+**Repo state:** branch `feature/lp-thank-you-pages` (from `origin/main` 72e7e87), pushed; PR https://github.com/dev-forwwward/fwd-studio-website/pull/6 open, **not merged** (handoff copied from `feature/forms-hubspot-standard`). Untracked `.DS_Store` left alone.
 
 ### 🟡 In progress — Each marketing LP gets its own thank-you page
 - Both LPs use the same form component, Webflow redirect `/thank-you` (same `data-wf-element-id`), so a Webflow-side redirect change would hit every LP. Done in JS instead.
 - `js/form.js`: `THANK_YOU_PAGES` map (path → thank-you path), now `'/website-sprint': '/tk-website-sprint'`. Sets `data-redirect` on every form of a listed page **and** the form's jQuery data (`jQuery.data(form, '.w-form').redirect`), because webflow.js copies `data-redirect` there at form build time and redirects to that copy on success. Also re-applied in the capture-phase `submit` listener. Unlisted pages untouched. New LP = one line in the map.
 - Verified on staging (Playwright, local `form.js` swapped in for the jsDelivr file, every POST mocked, nothing sent to Webflow/HubSpot): modal and section form on `/website-sprint` both land on `/tk-website-sprint`; `/outstanding-websites` forms keep `/thank-you`.
 - **Blocker before merge:** `https://www.forwwward.studio/tk-website-sprint` returns **404** (page only published on staging). Merging to `main` deploys to live; live `/website-sprint` leads would land on a 404. Publish the page to the live domain first.
-- **Open:** user OK to push branch + open PR; after merge check purge run and `@latest/js/form.js`. Returning visitors may keep the old `form.js` up to 7 days (browser cache), so for them the old `/thank-you` redirect still applies.
+- **Open:** merge PR #6 only after `/tk-website-sprint` is live; after merge check purge run and `@latest/js/form.js`. Returning visitors may keep the old `form.js` up to 7 days (browser cache), so for them the old `/thank-you` redirect still applies.
 
 ---
 
