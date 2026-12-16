@@ -65,6 +65,10 @@ Ticket: <link>
 - Verified by re-reading the elements (visibility true, required flags as above). Element snapshot failed (modal hidden on canvas), so not checked visually.
 - Make already maps `Message` (`ifempty(...)`), so nothing to change there.
 - **Open:** user publishes, then checks the modals and page forms visually.
+- User's test submissions after publish (2026-12-16 20:53–20:56 UTC, `/`, `/contact`, `/webflow`) reached Make (runs `06fffa04…`, `931d6d4d…`, `4120e52d…`, 2 operations each) but **not HubSpot**: emails used `@forwwward.stuido` (typo, invalid TLD) → contact upsert `400 INVALID_EMAIL` → Skip handler, run shows success. Checked module 2 output for runs `06fffa04…` and `4120e52d…`. Message mapped fine (`message` = submitted text). Not a bug. **Open:** user re-tests with a real address (e.g. `test+…@forwwward.studio`).
+- Second time this silent drop hit a test (see `.commm` case below).
+- ✅ Make alert added (user OK, 2026-12-16; lastEdit 2026-12-16T21:08:45.872Z): contact module 2's error handler is now `email:ActionSendEmail` (module 9, connection "FWD website email connection" 6559688, plain text, to the user's own address) → `builtin:Ignore` (module 10). Old Ignore module 6 removed. Email has subject "Website lead NOT in HubSpot: <email>" and body with `{{2.error.message}}`, name, email, company, message, form, page, journey. Scenario still active.
+- **Not verified yet:** no run has hit the handler since. `{{2.error.message}}` mapping and the email connection's health are unconfirmed (scenario_get lists only the HubSpot connection). Test: replay run `4120e52d…` (the `.stuido` submission) or submit a form with a fake-TLD email; expect an alert email and no HubSpot record.
 
 ---
 
