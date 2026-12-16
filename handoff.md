@@ -74,7 +74,10 @@ Ticket: <link>
 - LP pages (user, 2026-12-16): both stay live. `/website-sprint` = new page `6b096ad9fcfcf22109488fab`; `/outstanding-websites` = previous page `6791fc1d390b16de59f91c02`. Both use form name "Marketing Landing Page"; the lead shows the page via `source-page` and modal/section via `formname`.
 - Page custom code on both LP pages still has its own copies of the journey + `#source-page` scripts (and the formname script on `/website-sprint`). Harmless after Task 2 (`form.js` writes last, same values), but can be removed in Webflow later.
 - Task 2 PR: https://github.com/dev-forwwward/fwd-studio-website/pull/4 (open, not merged). After merge: check the jsDelivr purge run and that `@latest/js/form.js` serves the new code (live pages load `script-loader.js` from `@latest`; no tags, so it follows `main`).
-- Next: merge PR #4 (user), then Task 3 (Webflow renames), Task 4 (drop fallbacks).
+- ✅ PR #4 merged 2026-12-16 17:35 UTC (`c0e1338`); purge workflow ran OK. **But the workflow only purges `@main` URLs, and the live loader uses `@latest`**: `@latest/js/form.js` kept serving the old file until Claude purged `https://purge.jsdelivr.net/gh/dev-forwwward/fwd-studio-website@latest/js/form.js` by hand (twice, about a minute apart; the first purge refetched the old commit). Also: jsDelivr sends `max-age=604800`, so returning visitors' browsers may keep the old `form.js` up to 7 days (`script-loader.js` gets `?v=Date.now()`, its imports don't).
+- Verified live (headless Chromium, no submission): `/website-sprint` and `/outstanding-websites` load `@latest/js/form.js` with the fix; modal form `formname=modal`, section form(s) `formname=section`, `source-page` = page path on every form. `/contact`: nav modal and Contact page form both get `source-page=/contact`.
+- **Open:** add `@latest` purge URLs to `.github/workflows/purge-jsdelivr.yml` (or switch the Webflow loader to `@main`) so future pushes reach the live site without a manual purge.
+- Next: Task 3 (Webflow renames; needs Designer), Task 4 (drop fallbacks).
 
 ### ⏸ Design notes — All site forms → HubSpot (standardized fields)
 - Paused by the user until the LP issue below was checked. That check is done (no bug), so this can resume.
