@@ -4,14 +4,14 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this repo is
 
-Custom JS/CSS for the Forwwward Studio marketing site, which is built and hosted in **Webflow**. There is no app, no build step, no tests and no linter. The Webflow project loads these files directly from GitHub via **jsDelivr** (`https://cdn.jsdelivr.net/gh/dev-forwwward/fwd-studio-website@main/<path>`). The HTML markup and class names live in Webflow, not here.
+Custom JS/CSS for the Forwwward Studio marketing site, which is built and hosted in **Webflow**. There is no app, no build step, no tests and no linter. The Webflow project loads these files directly from GitHub via **jsDelivr** (`https://cdn.jsdelivr.net/gh/dev-forwwward/fwd-studio-website@latest/<path>`; the repo has no tags, so `@latest` follows `main`. The loader in Webflow's custom code adds `?dev=true` support for loading `script-loader.js` from Live Server). The HTML markup and class names live in Webflow, not here.
 
 The `index.html` files at the root and in `js/`, `css/`, `dev/` are "This page is protected" placeholders so the jsDelivr directory listings don't expose anything. They are not the site.
 
 ## Deploy = push to `main`
 
 - Pushing to `main` is a production deploy: the live site picks up the new file from jsDelivr.
-- [.github/workflows/purge-jsdelivr.yml](.github/workflows/purge-jsdelivr.yml) purges the jsDelivr cache for every changed `.js`/`.css`/`.html` file on push to `main` (manual `workflow_dispatch` purges all of them). If a change doesn't show up live, check that workflow run.
+- [.github/workflows/purge-jsdelivr.yml](.github/workflows/purge-jsdelivr.yml) purges the jsDelivr cache (`@main` and `@latest`, two passes a minute apart, since `@latest` can still resolve to the previous commit right after a push) for every changed `.js`/`.css`/`.html` file on push to `main` (manual `workflow_dispatch` purges all of them). If a change doesn't show up live, check that workflow run, then purge by hand: `curl https://purge.jsdelivr.net/gh/dev-forwwward/fwd-studio-website@latest/<path>`. Browsers may cache imported modules up to 7 days (`max-age=604800`).
 - Renaming or moving a file breaks the URL Webflow references. Don't do it without the matching change in Webflow's custom code settings.
 
 ## Local development
