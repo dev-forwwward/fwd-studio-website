@@ -120,10 +120,40 @@ export function formInit() {
 
     fillAllForms();
 
+    // ─── Per-page thank-you redirect ─────────────────────────────
+
+    // Marketing LPs share one form component whose Webflow redirect is
+    // /thank-you. Pages listed here send every form on the page to their
+    // own thank-you page instead. Add a line per LP; the target page must
+    // be published on the live domain before this reaches main.
+    var THANK_YOU_PAGES = {
+        '/website-sprint': '/tk-website-sprint'
+    };
+
+    var pagePath = window.location.pathname.replace(/\/+$/, '') || '/';
+    var thankYouUrl = THANK_YOU_PAGES[pagePath];
+
+    // Webflow copies data-redirect into the form's jQuery data (".w-form")
+    // when it builds the form, and redirects to that copy after a
+    // successful submit. Set both, so it works whether Webflow has built
+    // the form yet or not.
+    function setRedirect(form) {
+        if (!thankYouUrl) return;
+        form.setAttribute('data-redirect', thankYouUrl);
+        form.setAttribute('redirect', thankYouUrl);
+        var wfData = window.jQuery && jQuery.data(form, '.w-form');
+        if (wfData) wfData.redirect = thankYouUrl;
+    }
+
+    document.querySelectorAll('form').forEach(setRedirect);
+
     // Capture phase on document: runs before Webflow and jQuery Validate
     // read the form, whatever way it is submitted (button, Enter key).
     document.addEventListener('submit', function (event) {
-        if (event.target instanceof HTMLFormElement) fillFormFields(event.target);
+        if (event.target instanceof HTMLFormElement) {
+            fillFormFields(event.target);
+            setRedirect(event.target);
+        }
     }, true);
 
     var modalTrigger = document.querySelector('.fwd-button-modal');
