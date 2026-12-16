@@ -73,7 +73,8 @@ Ticket: <link>
 - ✅ Task 2 (`js/form.js`, committed on the branch, not merged): hidden fields are now filled per form, looked up by `name` inside that form (both LP forms share `id="source-page"`, so the old `#source-page` lookup only filled the modal; section-form leads had no page). Fills on load, on every `submit` (capture phase on `document`, before Webflow/jQuery Validate read the form), and on the modal/send button clicks. `formname` is now set by `form.js` to `modal` or `section` (inside `.modal-container` or not); before, only `/website-sprint` had a page-code script for it (values `Marketing-Landing-Page-Form-Modal` / the input id) and `/outstanding-websites` sent it empty. Verified with a Playwright harness copying the live LP markup (scratchpad, not committed): RED 6/7 before, 7/7 after.
 - LP pages (user, 2026-12-16): both stay live. `/website-sprint` = new page `6b096ad9fcfcf22109488fab`; `/outstanding-websites` = previous page `6791fc1d390b16de59f91c02`. Both use form name "Marketing Landing Page"; the lead shows the page via `source-page` and modal/section via `formname`.
 - Page custom code on both LP pages still has its own copies of the journey + `#source-page` scripts (and the formname script on `/website-sprint`). Harmless after Task 2 (`form.js` writes last, same values), but can be removed in Webflow later.
-- Next: merge Task 2 PR (user OK), then Task 3 (Webflow renames), Task 4 (drop fallbacks).
+- Task 2 PR: https://github.com/dev-forwwward/fwd-studio-website/pull/4 (open, not merged). After merge: check the jsDelivr purge run and that `@latest/js/form.js` serves the new code (live pages load `script-loader.js` from `@latest`; no tags, so it follows `main`).
+- Next: merge PR #4 (user), then Task 3 (Webflow renames), Task 4 (drop fallbacks).
 
 ### ⏸ Design notes — All site forms → HubSpot (standardized fields)
 - Paused by the user until the LP issue below was checked. That check is done (no bug), so this can resume.
