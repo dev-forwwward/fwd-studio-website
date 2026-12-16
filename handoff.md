@@ -51,6 +51,23 @@ Ticket: <link>
 
 ---
 
+## 2026-12-16 — Message field shown in all modal forms
+
+**Repo state:** branch `main`, uncommitted change in `handoff.md` (this entry). No code changes (Webflow-only). Untracked `.DS_Store` left alone.
+
+### 🟡 In progress — Show the Message field in modal and page forms (done in Designer, **not published**)
+- Webflow Designer via MCP bridge, site `64e4df4b5857407e7ec7bbe5`. Set the `fwd-field-wrapper` around the `Message` textarea from Hidden (static visibility off) to Visible in:
+  - **Contact Modal** component (`f75c6012-…98eb`, form "Nav modal", 48 instances): wrapper `b14a29da-…0fb7`. Message optional (already was).
+  - **UX/UI page** (`659d2a542d0dce00163efba8`): form "UX/UI modal" wrapper `271018e3-…7261`, Message set **optional** (`required` false); form "UX/UI page" wrapper `530c87d8-…69bf`, Message **required** (unchanged).
+  - **Webflow page** (`657b22fc2984dadea9f2d286`): form "Webflow modal" wrapper `70a6c800-…9cec`, Message set **optional**; form "Webflow page" wrapper `7a0a536f-…e1be`, Message **required** (unchanged).
+- User decision (2026-12-16): Message optional in all modals; page forms show Message.
+- Not changed: "Marketing LP Form" and "New Marketing LP Form" components (Message visible and required, both in the LP modal and section). User said "all modals", but these LP modal forms are still required: ask whether to make them optional too.
+- Verified by re-reading the elements (visibility true, required flags as above). Element snapshot failed (modal hidden on canvas), so not checked visually.
+- Make already maps `Message` (`ifempty(...)`), so nothing to change there.
+- **Open:** user publishes, then checks the modals and page forms visually.
+
+---
+
 ## 2026-12-16 — Per-LP thank-you page (/website-sprint → /tk-website-sprint)
 
 **Repo state:** branch `main`, PR https://github.com/dev-forwwward/fwd-studio-website/pull/6 merged 2026-12-16 20:20 UTC (`5c399fd`). This handoff update committed on `main`. Untracked `.DS_Store` left alone.
