@@ -40,6 +40,49 @@ No tooling. Serve the repo with VS Code Live Server (CORS is enabled in [.vscode
 ### `dev/` — legacy, don't edit
 Snapshot of an older non-module version (scripts wrapped in `DOMContentLoaded`, plus a Parcel `package.json` pointing at a `src/` that doesn't exist). Unchanged since the initial commit. Work in `js/` and `css/`.
 
+## Branch picker (one branch per topic)
+
+Every topic has its own branch, and the branch keeps that topic's history. Example: all HubSpot/Make form-integration work goes on `feature/hubspot-forms`.
+
+A hook (`.claude/hooks/branch-context.sh`, wired in `.claude/settings.json`) adds the default branch, the current branch, any uncommitted changes and the recent branches to every message.
+
+### When to ask
+
+- **Ask** when a message starts a **new task**: anything other than a pure question. That includes tasks that run checks, send emails or update outside tools: their results usually get written to docs or a status log, so they need a branch too.
+- Ask it **as the very first step**, before reading files or calling any other tool. Don't wait for the first edit: a task can stop early or change course, and the branch has to be settled first.
+- **Don't ask:**
+  - for pure questions or explanations, where the answer is only a reply ("what does X do?", "why did Y fail?");
+  - for follow-ups to the task already running on the branch picked earlier in this session ("merge the PR", "fix that typo");
+  - when the user names the branch in the message: use that branch.
+
+### How to ask
+
+Use `AskUserQuestion`, single choice, header "Branch". Up to 4 options; the user can always pick "Other" to type a name:
+
+1. The existing branch that best matches the message topic. Put "(Recommended)" on it when it clearly fits.
+2. One or two other recent branches that could fit.
+3. `New branch: <type>/<short-topic>`, suggested from the message. Put "(Recommended)" on it when no existing branch fits.
+
+Each option's description: the last commit (relative date and subject), and whether the branch is already merged into the default branch or exists only on the remote. Take these from the hook's context.
+
+### After the user picks
+
+- **Uncommitted changes on the current branch:** before switching, ask whether to bring them along (`git switch` carries them if there are no conflicts) or set them aside (`git stash push -m "<topic>"`). Never discard them.
+- **Existing branch:**
+  - `git switch <branch>`, or `git switch --track origin/<branch>` if it exists only on the remote;
+  - `git pull --ff-only` if it has an upstream;
+  - then merge the default branch into it (`git merge <default>`). Stop and ask if there are conflicts.
+- **New branch:** `git switch <default> && git pull --ff-only && git switch -c <name>`.
+- Say in one line which branch you're on, then do the task.
+- When the task is done: commit on that branch and open (or update) its PR **only when the user asks**. A merged branch can be reused: a new PR from the same branch is fine.
+
+### Branch names
+
+- `<type>/<short-topic>`, lowercase with hyphens. Types: `feature/`, `fix/`, `docs/`, `chore/`.
+- Don't commit directly to the default branch.
+- Never start a name with `v` + digit (e.g. `v2-nav`): jsDelivr parses `@v2...` as a version tag, not a branch.
+- Merging into `main` is a production deploy (see "Deploy = push to `main`"). Work on a topic branch and merge through a PR only when the user asks.
+
 ## Handoff log
 - `handoff.md` (repo root) is the running status log for this project. Read it at the start of every session to pick up where the last one stopped.
 - After every finished task, and before the final reply of a session, add or update an entry in `handoff.md` following the rules and template inside it.

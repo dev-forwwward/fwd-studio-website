@@ -51,6 +51,20 @@ Ticket: <link>
 
 ---
 
+## 2026-12-16 — Apply branch-picker template
+
+**Repo state:** branch `chore/branch-picker` (from `main` at `3a453c6`), uncommitted: `.claude/hooks/branch-context.sh`, `.claude/settings.json`, `CLAUDE.md`, `.gitignore`, `handoff.md`. Not committed, no PR yet. Untracked `.DS_Store` left alone.
+
+### ✅ Done — Branch picker from `~/.claude/templates/branch-picker.md`
+- Added `.claude/hooks/branch-context.sh` (copied verbatim from the template, executable) and `.claude/settings.json` with the `UserPromptSubmit` hook (no prior project settings to merge; `jq -e` passes).
+- `CLAUDE.md`: new "Branch picker (one branch per topic)" section before "Handoff log". Project rules added: no `v`+digit branch names (jsDelivr reads `@v2…` as a version), merging to `main` = production deploy. Example topic branch: `feature/hubspot-forms`.
+- `.gitignore`: added `.claude/settings.local.json` (already covered by the global git ignore; this keeps it ignored for teammates).
+- Tested: `echo '{}' | CLAUDE_PROJECT_DIR="$PWD" .claude/hooks/branch-context.sh` prints the hook JSON with branch context, exit 0.
+- Skipped: `handoff` template (already set up). `cloudflare-pages` not applied (user chose branch-picker only).
+- **Open:** commit the files and open a PR to `main` when the user asks; until merged, other branches don't have the hook. After merge, check the branch context arrives with a message (open `/hooks` or restart Claude Code if not; it may ask to approve the new project hook).
+
+---
+
 ## 2026-12-14 — /outstanding-websites-v2: stats gradient and scroll pauses
 
 **Repo state:** branch `main`, uncommitted change in `js/reveals.js` (carried over, unrelated). No code or Webflow changes from this session, investigation only.
