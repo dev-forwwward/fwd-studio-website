@@ -51,6 +51,58 @@ Ticket: <link>
 
 ---
 
+## 2026-12-16 — Branch picker added, then rolled back
+
+**Repo state:** branch `main`, uncommitted change in `handoff.md` (this entry). Untracked `.DS_Store` left alone. Branch `chore/branch-picker` kept locally and on GitHub, not merged.
+
+### ⏸ Paused — Branch picker from `~/.claude/templates/branch-picker.md`
+- Built on `chore/branch-picker` (commits `4b3e2b3`, plus a handoff commit) and opened PR https://github.com/dev-forwwward/fwd-studio-website/pull/3. Hook tested, it worked.
+- An automated security review flagged that commit subjects go into Claude's context (possible prompt injection). The user decided to hold the feature until the repo is private, and to set up Cloudflare Pages first. PR #3 **closed, not merged**; nothing reached `main`.
+- To resume: reopen PR #3, or create a new PR from `chore/branch-picker` (merge `main` into it first).
+
+### ⏸ Not started — Cloudflare Pages, then make the repo private
+- Template: `~/.claude/templates/cloudflare-pages.md`.
+- **Order matters:** the live site loads `js/` and `css/` from jsDelivr, which only works while the repo is public. Set up Cloudflare Pages, switch the Webflow script/link URLs, check the live site, **then** make the repo private. Making it private first breaks the live site.
+
+### 🟡 In progress — All site forms → HubSpot: Task 1 (Make) done
+- Plan: `docs/superpowers/plans/2026-12-16-forms-hubspot-standard.md`, branch `feature/forms-hubspot-standard`.
+- Make scenario 10074215 (lastEdit 2026-12-16T16:44:32.938Z): module 2 filter is now "Lead form (has youremail)" (any form with `youremail`; dead "Contact Form" rule removed). Message = `ifempty(ifempty(Message; message); Field)` in modules 2, 3, 7 and paused module 4. Deal stage changed from Appointment Scheduled to **Leads** (`6494838005`, Sales Pipeline) at the user's request. Scenario active, connection ok.
+- Effect: nav modal (50 pages), Contact page, UX/UI and Webflow forms reach HubSpot now, on staging and live.
+- Verified by the user's own test submissions (LP, nav modal, Contact page). Contact page test showed Page `/contact` and the message from `Field`.
+- **Open:** test records to delete by hand in HubSpot (the MCP connector has no delete): deal 556254123231 (Appointment Scheduled) and contacts `test+lp`, `test+navmodal`, `test+navmodal-case`, `test+lp-2`, `test+contact-forml` (@forwwward.studio). Contacts end at lifecycle "opportunity" (known).
+- ✅ Task 2 (`js/form.js`, committed on the branch, not merged): hidden fields are now filled per form, looked up by `name` inside that form (both LP forms share `id="source-page"`, so the old `#source-page` lookup only filled the modal; section-form leads had no page). Fills on load, on every `submit` (capture phase on `document`, before Webflow/jQuery Validate read the form), and on the modal/send button clicks. `formname` is now set by `form.js` to `modal` or `section` (inside `.modal-container` or not); before, only `/website-sprint` had a page-code script for it (values `Marketing-Landing-Page-Form-Modal` / the input id) and `/outstanding-websites` sent it empty. Verified with a Playwright harness copying the live LP markup (scratchpad, not committed): RED 6/7 before, 7/7 after.
+- LP pages (user, 2026-12-16): both stay live. `/website-sprint` = new page `6b096ad9fcfcf22109488fab`; `/outstanding-websites` = previous page `6791fc1d390b16de59f91c02`. Both use form name "Marketing Landing Page"; the lead shows the page via `source-page` and modal/section via `formname`.
+- Page custom code on both LP pages still has its own copies of the journey + `#source-page` scripts (and the formname script on `/website-sprint`). Harmless after Task 2 (`form.js` writes last, same values), but can be removed in Webflow later.
+- Task 2 PR: https://github.com/dev-forwwward/fwd-studio-website/pull/4 (open, not merged). After merge: check the jsDelivr purge run and that `@latest/js/form.js` serves the new code (live pages load `script-loader.js` from `@latest`; no tags, so it follows `main`).
+- Next: merge PR #4 (user), then Task 3 (Webflow renames), Task 4 (drop fallbacks).
+
+### ⏸ Design notes — All site forms → HubSpot (standardized fields)
+- Paused by the user until the LP issue below was checked. That check is done (no bug), so this can resume.
+- Form inventory (Webflow `list_forms`, 212 instances, dev site `64e4df4b5857407e7ec7bbe5`). Lead forms to connect: "Forwwward Website - Form Nav Modal" (component, 50 pages; fields `yourname`, `youremail`, `Field`, `source-page`, `navigation-journey`), "Forwwward Website - Form Contact Page" (same fields), "Forwwward Website - Form UX/UI Page 2" and "… UX/UI Page Modal", "Forwwward Website - Form Webflow Page Modal", "Webflow page form" (these 4: `yourname`, `youremail`, `Message` only). Already connected: "Marketing Landing Page".
+- Out of scope (user: not live): "Email Form" on Contact (`Name 2`/`Email 2`), "Marketing page form modal", "Branding Page Form". Also "Services - v1" form (name+email only, assumed old, not confirmed). Ignored: Filter Form (Blog/Work), Style Guide / Work Test demo forms.
+- Make scenario 10074215 filter still lists "Contact Form", which no longer exists.
+- Approaches discussed: one scenario per form (rejected: Make webhook feeds one scenario only, so each submission would run every scenario), router in one scenario (approved first), then **user proposed standardizing field names**. Revised design (awaiting approval):
+  1. Make: one mapping accepting old and new names (`ifempty`) so nothing is lost during the switch; filter = `youremail` exists.
+  2. Webflow: standard fields `yourname`, `youremail`, `Message` (rename `Field`), optional `yourcompanyname`, hidden `source-page` + `navigation-journey` (add to UX/UI and Webflow forms); rename forms to short labels (e.g. "Nav modal", "Contact page") so HubSpot shows which form; publish. Needs Designer (user or MCP bridge app).
+  3. JS: `js/form.js` fills `#source-page`/`#navigation-journey` with `querySelector` (first match only); pages with 2 forms may leave the second empty. Fix to fill fields inside the submitted form. Branch + PR (deploys live).
+  4. Test each form on staging (ask first), then drop the old-name fallbacks.
+
+### ✅ Done — New LP form submissions not reaching HubSpot (no bug; test used a fake email)
+- User report: forms on the new Marketing LP ("Outstanding Websites (NEW)", `6b096ad9fcfcf22109488fab`) don't arrive in HubSpot; the previous LP did. Must work before the new campaign.
+- **Root cause: the test email was invalid, and the pipeline drops invalid emails without telling anyone.** Webflow has exactly 1 submission ever for this page's form (form id `6b1034db2735b028a1441710`, element `1d9e36c7-…cd3a`): 2026-12-16 15:46:07 UTC, email `ed@ed.tst.commm`. It reached Make (hook 4584112 delivery `9917b523…`, run `149b2bcb0cdf4bc780a36a7acbbbabec`), passed the filter (name "Marketing Landing Page", `youremail` present), and the HubSpot contact upsert returned `400 INVALID_EMAIL` ("Email address ed@ed.tst.commm is invalid", `.commm` is not a real TLD). The Skip handler (module 6) swallowed the error, so the run shows as SUCCESS with 2 operations and no deal, note or alert. The same thing happened to the `ed@ed.ed` test on 2026-12-12.
+- Verified working: Make scenario 10074215 active, 0 incomplete runs, 0 queued deliveries, HubSpot connection 14708894 status ok. Every Webflow submission since 2026-12-12 (2 on the whole site) reached the Make hook, so nothing is lost between Webflow and Make. Form name and field names on the new page match the scenario (`Marketing Landing Page`; `yourname`, `youremail`, `yourcompanyname`, `Message`, `formname`, `source-page`, `navigation-journey`).
+- Page state: since the 15:44 UTC publish today the new page is served at **`/outstanding-websites`**; the old page `6791fc1d390b16de59f91c02` is now `/outstanding-websites-old-v-26-12-16`. Both "New Marketing LP Form" instances post as the same Webflow form (same `data-wf-element-id`), with Turnstile enabled.
+- Data-quality bug (not the cause): the submission's `source-page` and `navigation-journey` are empty. Both instances render duplicate ids (`#source-page`, `#navigation-journey`, `#Marketing-Landing-Page-Form-3`, `#youremail`, submit button id). `js/form.js` fills only the first match (`querySelector`), which is the modal form (first in the DOM), so the bottom-section form always sends them empty. The test came from the bottom form. Also, the modal form gets `formname` = `Marketing-Landing-Page-Form-3` from the original footer script, so the fallback's `…-Form-Modal` label never applies and HubSpot can't tell the two forms apart.
+- Client-side check (`customEmail` regex in `js/form.js`, `[a-zA-Z]{2,}` TLD) accepts fake TLDs like `.commm` or `.ed`, so the user sees the thank-you page while HubSpot rejects the lead.
+- No changes made in Make, Webflow, HubSpot or the repo code. Claude sent no test submission.
+- **Confirmed by the user (2026-12-16):** their own test on the live page with a real email arrived in HubSpot. Pipeline works for the new LP. **Open:** delete that test contact/deal in HubSpot if not done (Claude didn't check which records).
+- **Optional follow-ups (not approved yet, not urgent):**
+  1. Make: stop silent drops. Keep the contact error handler, but instead of Skip, send an alert (email/Slack) with the submission data, or create the deal without a contact. Today any contact error (bad email, expired HubSpot token) loses the lead from HubSpot silently.
+  2. `js/form.js`: fill `source-page`/`navigation-journey` inside every form (or the submitted one), not only the first match. Branch + PR, since `main` deploys live.
+  3. Give each "New Marketing LP Form" instance a distinct `formname` (component prop) so modal and bottom-section leads are distinguishable.
+
+---
+
 ## 2026-12-14 — /outstanding-websites-v2: stats gradient and scroll pauses
 
 **Repo state:** branch `main`, uncommitted change in `js/reveals.js` (carried over, unrelated). No code or Webflow changes from this session, investigation only.

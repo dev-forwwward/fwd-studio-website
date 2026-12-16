@@ -84,39 +84,58 @@ export function formInit() {
 
     // ─── Form fields ─────────────────────────────────────────────
 
-    var modalTrigger = document.querySelector('.fwd-button-modal');
-    var sourceField = document.querySelector('#source-page');
-    var journeyField = document.querySelector('#navigation-journey');
+    // Hidden fields are filled per form, looked up by name inside that form.
+    // Pages can hold several forms (modal + section) whose inputs share the
+    // same id, so a page-wide #id lookup would only fill the first one.
+    //   source-page        -> current path, e.g. /website-sprint
+    //   navigation-journey -> stored journey, or the current path
+    //   formname           -> "modal" or "section" (where the form sits)
 
-    function setFormFields() {
+    function getJourney(currentPath) {
+        try {
+            var stored = sessionStorage.getItem(JOURNEY_KEY);
+            var journey = stored ? JSON.parse(stored) : null;
+            return journey && journey.length > 1 ? journey.join(' → ') : currentPath;
+        } catch (e) {
+            return currentPath;
+        }
+    }
+
+    function fillFormFields(form) {
         var currentPath = window.location.pathname;
+        var sourceField = form.querySelector('[name="source-page"]');
+        var journeyField = form.querySelector('[name="navigation-journey"]');
+        var formnameField = form.querySelector('[name="formname"]');
 
-        if (sourceField) {
-            sourceField.value = currentPath;
-        }
-
-        if (journeyField) {
-            try {
-                var stored = sessionStorage.getItem(JOURNEY_KEY);
-                var journey = stored ? JSON.parse(stored) : null;
-                journeyField.value = journey && journey.length > 1
-                    ? journey.join(' → ')
-                    : currentPath;
-            } catch (e) {
-                journeyField.value = currentPath;
-            }
+        if (sourceField) sourceField.value = currentPath;
+        if (journeyField) journeyField.value = getJourney(currentPath);
+        if (formnameField) {
+            formnameField.value = form.closest('.modal-container') ? 'modal' : 'section';
         }
     }
 
+    function fillAllForms() {
+        document.querySelectorAll('form').forEach(fillFormFields);
+    }
+
+    fillAllForms();
+
+    // Capture phase on document: runs before Webflow and jQuery Validate
+    // read the form, whatever way it is submitted (button, Enter key).
+    document.addEventListener('submit', function (event) {
+        if (event.target instanceof HTMLFormElement) fillFormFields(event.target);
+    }, true);
+
+    var modalTrigger = document.querySelector('.fwd-button-modal');
     if (modalTrigger) {
-        modalTrigger.addEventListener('click', setFormFields);
+        modalTrigger.addEventListener('click', fillAllForms);
     }
 
-    var submitBtn = document.querySelectorAll('.fwd-landing-send-btn, .fwd-send-btn');
-    if (submitBtn.length > 0) {
-        submitBtn.forEach(btn => {
-            btn.addEventListener('click', setFormFields);
+    document.querySelectorAll('.fwd-landing-send-btn, .fwd-send-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            var form = btn.closest('form');
+            if (form) fillFormFields(form);
         });
-    }
+    });
 
 }
