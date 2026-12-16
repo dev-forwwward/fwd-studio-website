@@ -53,7 +53,7 @@ Ticket: <link>
 
 ## 2026-12-16 — Apply branch-picker template
 
-**Repo state:** branch `chore/branch-picker` (from `main` at `3a453c6`), uncommitted: `.claude/hooks/branch-context.sh`, `.claude/settings.json`, `CLAUDE.md`, `.gitignore`, `handoff.md`. Not committed, no PR yet. Untracked `.DS_Store` left alone.
+**Repo state:** branch `chore/branch-picker` (from `main` at `3a453c6`), pushed. PR: https://github.com/dev-forwwward/fwd-studio-website/pull/3 (open, not merged). Clean apart from untracked `.DS_Store` (left alone).
 
 ### ✅ Done — Branch picker from `~/.claude/templates/branch-picker.md`
 - Added `.claude/hooks/branch-context.sh` (copied verbatim from the template, executable) and `.claude/settings.json` with the `UserPromptSubmit` hook (no prior project settings to merge; `jq -e` passes).
@@ -61,7 +61,7 @@ Ticket: <link>
 - `.gitignore`: added `.claude/settings.local.json` (already covered by the global git ignore; this keeps it ignored for teammates).
 - Tested: `echo '{}' | CLAUDE_PROJECT_DIR="$PWD" .claude/hooks/branch-context.sh` prints the hook JSON with branch context, exit 0.
 - Skipped: `handoff` template (already set up). `cloudflare-pages` not applied (user chose branch-picker only).
-- **Open:** commit the files and open a PR to `main` when the user asks; until merged, other branches don't have the hook. After merge, check the branch context arrives with a message (open `/hooks` or restart Claude Code if not; it may ask to approve the new project hook).
+- **Open:** merge PR #3 into `main`; until merged, other branches don't have the hook. After merge, check the branch context arrives with a message (open `/hooks` or restart Claude Code if not; it may ask to approve the new project hook).
 
 ---
 
