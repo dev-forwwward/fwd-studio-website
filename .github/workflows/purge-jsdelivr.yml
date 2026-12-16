@@ -51,18 +51,34 @@ jobs:
         env:
           FILES: ${{ steps.changed.outputs.files }}
           REPO: ${{ github.repository }}
-          BRANCH: main
+          # Webflow loads the live site from @latest (no tags, so it follows
+          # main); @main is kept for anything that references the branch.
+          REFS: "main latest"
+          # jsDelivr can still resolve @latest to the previous commit right
+          # after a push, so the first purge may cache the old file again.
+          # A second pass after this delay picks up the new commit.
+          SECOND_PASS_DELAY: "60"
         run: |
           failed=0
-          while IFS= read -r file; do
-            [ -z "$file" ] && continue
-            url="https://purge.jsdelivr.net/gh/${REPO}@${BRANCH}/${file}"
-            printf 'Purging %s ... ' "$file"
-            if curl -fsS "$url" >/dev/null; then
-              echo "OK"
-            else
-              echo "FAILED"
-              failed=1
-            fi
-          done <<< "$FILES"
+          purge_all() {
+            while IFS= read -r file; do
+              [ -z "$file" ] && continue
+              for ref in $REFS; do
+                url="https://purge.jsdelivr.net/gh/${REPO}@${ref}/${file}"
+                printf 'Purging @%s/%s ... ' "$ref" "$file"
+                if curl -fsS "$url" >/dev/null; then
+                  echo "OK"
+                else
+                  echo "FAILED"
+                  failed=1
+                fi
+              done
+            done <<< "$FILES"
+          }
+          echo "Pass 1"
+          purge_all
+          echo "Waiting ${SECOND_PASS_DELAY}s before pass 2"
+          sleep "$SECOND_PASS_DELAY"
+          echo "Pass 2"
+          purge_all
           exit "$failed"
