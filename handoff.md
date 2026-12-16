@@ -64,7 +64,7 @@ Ticket: <link>
 - Template: `~/.claude/templates/cloudflare-pages.md`.
 - **Order matters:** the live site loads `js/` and `css/` from jsDelivr, which only works while the repo is public. Set up Cloudflare Pages, switch the Webflow script/link URLs, check the live site, **then** make the repo private. Making it private first breaks the live site.
 
-### 🟡 In progress — All site forms → HubSpot: Task 1 (Make) done
+### 🟡 In progress — All site forms → HubSpot: Tasks 1-2 done, Task 3 edits done (unpublished)
 - Plan: `docs/superpowers/plans/2026-12-16-forms-hubspot-standard.md`, branch `feature/forms-hubspot-standard`.
 - Make scenario 10074215 (lastEdit 2026-12-16T16:44:32.938Z): module 2 filter is now "Lead form (has youremail)" (any form with `youremail`; dead "Contact Form" rule removed). Message = `ifempty(ifempty(Message; message); Field)` in modules 2, 3, 7 and paused module 4. Deal stage changed from Appointment Scheduled to **Leads** (`6494838005`, Sales Pipeline) at the user's request. Scenario active, connection ok.
 - Effect: nav modal (50 pages), Contact page, UX/UI and Webflow forms reach HubSpot now, on staging and live.
@@ -77,7 +77,15 @@ Ticket: <link>
 - ✅ PR #4 merged 2026-12-16 17:35 UTC (`c0e1338`); purge workflow ran OK. **But the workflow only purges `@main` URLs, and the live loader uses `@latest`**: `@latest/js/form.js` kept serving the old file until Claude purged `https://purge.jsdelivr.net/gh/dev-forwwward/fwd-studio-website@latest/js/form.js` by hand (twice, about a minute apart; the first purge refetched the old commit). Also: jsDelivr sends `max-age=604800`, so returning visitors' browsers may keep the old `form.js` up to 7 days (`script-loader.js` gets `?v=Date.now()`, its imports don't).
 - Verified live (headless Chromium, no submission): `/website-sprint` and `/outstanding-websites` load `@latest/js/form.js` with the fix; modal form `formname=modal`, section form(s) `formname=section`, `source-page` = page path on every form. `/contact`: nav modal and Contact page form both get `source-page=/contact`.
 - ✅ Purge fix: PR https://github.com/dev-forwwward/fwd-studio-website/pull/5 merged 2026-12-16 17:53 UTC (`72e7e87`): purges `@main` and `@latest`, two passes 60 s apart; CLAUDE.md corrected (site loads from `@latest`). Dry-run tested with a stubbed `curl`. Not yet seen in a real run: the next JS/CSS push or a manual `workflow_dispatch` will show it.
-- Next: Task 3 (Webflow renames; needs Designer), Task 4 (drop fallbacks).
+- ✅ Task 3 (Webflow Designer via MCP bridge, **not published yet**):
+  - Nav modal component: textarea `Field` → `Message`; form renamed "Nav modal".
+  - Contact page: textarea `Field` → `Message`; form renamed "Contact page".
+  - UX/UI page (`659d2a542d0dce00163efba8`) and Webflow page (`657b22fc2984dadea9f2d286`): added a `hide` block with hidden `source-page` + `navigation-journey` inputs (class `fwd-text-field`, **not required**) before the reCAPTCHA in all 4 forms; forms renamed "UX/UI modal", "UX/UI page", "Webflow modal", "Webflow page".
+  - The builder made new inputs required by default; Claude set required off (a required hidden input that JS failed to fill would block submit).
+  - Checked in the Designer element tree. `list_forms` (Data API) still shows the published state, so the new names/fields appear there only after publish.
+  - Finding: the Message field wrapper is hidden (visibility off) in the nav modal and all 4 UX/UI / Webflow forms, so those forms collect only name + email. Left as is; the user's call.
+  - **Open:** user publishes the site, then one test submission per changed form (user OK first).
+- Next: Task 4 (after publish: confirm no submissions still send `Field`, then simplify Make expressions to `Message`).
 
 ### ⏸ Design notes — All site forms → HubSpot (standardized fields)
 - Paused by the user until the LP issue below was checked. That check is done (no bug), so this can resume.
