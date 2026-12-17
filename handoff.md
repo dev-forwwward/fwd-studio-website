@@ -51,6 +51,24 @@ Ticket: <link>
 
 ---
 
+## 2026-12-17 — Preloader coverage audit (Webflow)
+
+**Repo state:** branch `main`, uncommitted change in `handoff.md` (this entry). No code changes (read-only audit of Webflow).
+
+### ✅ Done — Check every published page for the Preloader component
+- Site `64e4df4b5857407e7ec7bbe5`, component `Preloader` (`d7bbb31e-4219-fcf5-ac76-fa7620e2c92f`, 49 instances site-wide). Listed 82 pages, skipped the 8 drafts, queried each of the other 74 for a Preloader instance via Webflow MCP.
+- **46 pages have it**, including Home, Services (+3 sub-pages), Studio, Work, all case studies, Contact, Blog, Webflow, Thank You, 404, 401, Blog Posts and Legals templates.
+- **28 pages do not.** Every live, user-facing page has it; the gaps are all test/backup pages or CMS templates not set to publish:
+  - `/misc/` test and backup pages (18): new-home-dev, home-v3-test-v1, home-v3-test-v2, reel-page, home---dev, home---dev-spline, tst-calendly-page-2, tst-calendly-page-3, tst-form-2, branding, branding-tst, ui-ux-landing---section-backup, case-test-1, case-test-2, work-test, components-backups, case-backup, old-home.
+  - CMS templates with `shouldPublish: false` (10): label-awwwards, stats, blog-categorie, faq, projects-test, team, testimonials, project-category, projects, industries.
+- Not checked visually. Tool counts instances only; it does not check the instance is visible or placed correctly.
+- **Open:** user decides if any of the 18 `/misc/` pages are still reachable and need a Preloader or should be unpublished. Nothing was changed.
+
+### Environment notes
+- Webflow data API rate-limits at about 6 element queries per 20 s. Run page checks in batches of 5-6 with a pause.
+
+---
+
 ## 2026-12-16 — Message field shown in all modal forms
 
 **Repo state:** branch `main`, uncommitted change in `handoff.md` (this entry). No code changes (Webflow-only). Untracked `.DS_Store` left alone.

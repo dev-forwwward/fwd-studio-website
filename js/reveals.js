@@ -389,17 +389,17 @@ export function revealsInit() {
                             stagger: 0.1,
                             delay: 0.2,
                         })
-                    .fromTo(btn.querySelectorAll("p, div, span"), {
-                        opacity: 0,
-                        y: "20%",
-                    },
-                        {
-                            opacity: 1,
-                            y: "0%",
-                            duration: 0.6,
-                            ease: "power3.out",
-                            stagger: 0.1
-                        }, "<");
+                    // .fromTo(btn.querySelectorAll("p, div, span"), {
+                    //     opacity: 0,
+                    //     y: "20%",
+                    // },
+                    //     {
+                    //         opacity: 1,
+                    //         y: "0%",
+                    //         duration: 0.6,
+                    //         ease: "power3.out",
+                    //         stagger: 0.1
+                    //     }, "<");
             });
         }
 
