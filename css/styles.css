@@ -538,7 +538,6 @@ html.lenis {
 /*
 * FORM 
 */
-
 form label.error {
     color: #ff5555;
     font-size: 14px;
@@ -886,7 +885,6 @@ body.contact-modal-open .modal-container  {
 /*
     Thank You Page
 */
-
 .fwd-landing-hero-thank-you-bg-glass {
     background: linear-gradient(206deg, rgba(251, 253, 255, 0.00) -39.21%, rgba(240, 247, 251, 0.21) 33.13%, rgba(217,233, 242, 0.3) 83.57%);
 }
