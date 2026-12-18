@@ -583,7 +583,9 @@ h2 {
 }
 
 .word {
-    line-height: initial;
+    /* line-height comes from the shared rule above (inherit). vertical-align: top
+       stops the inline-block baseline/descender gap from inflating .line. */
+    vertical-align: top;
 }
 
 .fwd-hero-message-gradient-wrapper .word,
