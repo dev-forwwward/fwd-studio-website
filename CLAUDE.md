@@ -34,6 +34,9 @@ No tooling. Serve the repo with VS Code Live Server (CORS is enabled in [.vscode
 - Elements inside scrollable overlays need `data-lenis-prevent` so Lenis doesn't hijack their scroll (see the CookieYes handling at the top of [js/main.js](js/main.js)).
 - Breakpoints are hard-coded `window.innerWidth` checks matching Webflow's: 991 (tablet), 767/769 (mobile landscape), 479/480 (mobile portrait).
 
+### Reveals and scroll animations
+Before adding or changing any reveal, scroll animation, SplitType text effect, counter, parallax or bar loader, read [docs/reveals.md](docs/reveals.md). It lists the class/attribute contract with Webflow, how each reveal is triggered, and the gotchas. Hard rule: an element must never be driven by two reveals (combo classes, nesting, or descendant selectors such as `.fwd-sequence-el div`), see its "Conflicts" section. Update it when you change a reveal.
+
 ### `css/`
 [css/styles.css](css/styles.css) is the global override sheet (it `@import`s `showreel.css`). It mostly adjusts Webflow classes and states.
 

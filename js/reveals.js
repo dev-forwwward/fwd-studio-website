@@ -309,6 +309,24 @@ export function revealsInit() {
             });
         }
 
+        // Blur Reveal - fade in + scale up from .05, for the blurred decorative background shapes
+        const blurRevealElements = document.querySelectorAll("[fwd-blur-reveal]");
+        if (blurRevealElements.length > 0) {
+            blurRevealElements.forEach((blurEl) => {
+                gsap.from(blurEl, {
+                    opacity: 0,
+                    scale: 0.05,
+                    duration: 2.5,
+                    ease: "power3.out",
+                    scrollTrigger: {
+                        trigger: blurEl,
+                        start: "top bottom",
+                        toggleActions: "play none none none",
+                    },
+                });
+            });
+        }
+
         // Line Divider - Reveal
         if (lineDividers) {
             lineDividers.forEach((line) => {

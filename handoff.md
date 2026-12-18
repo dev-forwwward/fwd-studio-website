@@ -51,6 +51,62 @@ Ticket: <link>
 
 ---
 
+## 2026-12-18 — Navbar reveal conflict check
+
+**Repo state:** branch `main`, uncommitted changes from earlier work (not from this task). No code changes in this task; Webflow only read, nothing edited.
+
+### ✅ Done — Navbar reveal conflict audit
+- Read the `Navbar` component definition on the Forwwward Studio site (component id `0012b3a7-55c9-fed6-22b8-05f22c30faaa`) and compared its classes with `js/main.js`, `js/reveals.js` and `docs/reveals.md` section 6.
+- **No double-driven element found.** The navbar is revealed only by `navbarReveal()` in `js/main.js` (GSAP `from` on `.fwd-navbar-el`, stagger 0.1). The 7 `.fwd-navbar-el` elements are siblings: left wrapper, 5 centre links, right wrapper. None nests another, none carries a `reveals.js` trigger class, and no `.fwd-sequence` / `.fwd-text` container sits inside the navbar.
+- **Watch item, tested live (www.forwwward.studio, 375px emulation, DOM read, no screenshot):** `div.fwd-overline.fwd-overline-nav` ("Get in touch", in `.fwd-navbar-mobile`) gets the overline reveal and the SplitType split while the menu is `display: none`. Before opening the menu its ScrollTrigger was already complete (progress 1, start -812) and the reveal had played unseen. After opening, the text is one `.line`, 107px wide, opacity 1, identity transform: it shows correctly, just without the fade-in. The hidden-split risk did not show up. The page has two navbar instances; only the first got `.is-open`.
+- **Open:** confirm the page-level wrapper of the Navbar instance is not inside a trigger container (only the component was checked). Decide whether the missing fade-in on the menu overline matters.
+
+
+**Repo state:** branch `main`, uncommitted change in `css/styles.css` (plus earlier uncommitted files). Not pushed.
+
+### 🟡 In progress — `.line` taller than its heading / `.word` children
+- Cause, checked live on https://www.forwwward.studio/website-sprint: (1) Webflow head custom code has `.line { line-height: normal; }`, loaded after `styles.css`, so it beats the `line-height: inherit` at `styles.css:570`; `.word` had `line-height: initial` (= normal). (2) `.word` is `inline-block`, so baseline alignment adds a descender gap to the `.line` box.
+- Changed `css/styles.css`: `.word { line-height: initial }` replaced by `.word { vertical-align: top }` (line-height now inherits).
+- Tested only by injecting CSS in the live page: hero heading 140px → 123px (one line 61.6px = 56px × 1.1) with `.line` line-height `inherit` and `.word` `vertical-align: top`.
+- **Open:** the `.line { line-height: normal; }` rule in Webflow head custom code still overrides `inherit`; it must be removed (check first why it was added; it sits next to `.fwd-landing-faq-question`). Until then the `styles.css` change only fixes the `.word` side.
+- **Open:** not checked for clipped descenders/accents (`overflow: hidden`) on `line-height: 1` headings, or on other pages. Global effect on all `heading-style-*_custom` / `.fwd-h*` headings.
+
+---
+
+## 2026-12-18 — Blurred background audit + `fwd-blur-reveal`
+
+**Repo state:** branch `main`, uncommitted changes in `js/reveals.js`, `docs/reveals.md` (plus earlier uncommitted `CLAUDE.md`, `handoff.md`). Not pushed.
+
+### ✅ Done — `[fwd-blur-reveal]` reveal (code only)
+- Added to `js/reveals.js` (after the `.fwd-fade-in` block): `[fwd-blur-reveal]` elements fade in and scale from 0.05, 1.6s `power3.out`, ScrollTrigger `top bottom`, plays once. Uses `gsap.from`, so opacity ends on the CSS value (.8 / .6 on the blooms). Documented in `docs/reveals.md` section 3. Syntax checked with `node --check`; not tested in a browser.
+- **Open:** the attribute is not set on any element in Webflow yet. Candidates with no reveal today: `.fwd-trust-section-glow` (Home), `.cta_gradient_bloom` (CTA v2), `.cta_gradient_bloom-v3` (CTA v3), `.cta_gradient_bloom-about` (CTA AboutPage), `.fwd-landing-bg-bloom` (Outstanding Websites, remove its dormant `.fwd-sequence-el` first), `.gradient_bloom` (test page only; `main.js` also moves it with GSAP).
+- **Webflow changes (not published):** `fwd-blur-reveal` attribute added to `.fwd-trust-section-glow` (Home), the blooms in the CTA v2 / CTA v3 / CTA AboutPage components, and `.fwd-landing-bg-bloom` (Outstanding Websites, where the dormant `.fwd-sequence-el` class was also removed). Also created combo `.vert-gradient-blue.fwd-fade-in` and applied it to the only `.vert-gradient-blue` element, on Website Sprint (checked all non-draft pages and components).
+- **Open:** legacy Webflow IX2 interactions could not be read through the Webflow tool (IX3 list is empty); check the Designer.
+
+## 2026-12-18 — Stats Row "5,0" check
+
+
+**Repo state:** branch `main`, uncommitted changes in `handoff.md` (this entry) and `js/reveals.js` (counter fix, **not committed or pushed**). No Webflow changes.
+
+### ✅ Done — Check Stats Row instances for "5,0" instead of "5,000+"
+- `Stats Row` component (`cc98df33-6550-406e-0ec0-43ef9d399eab`, 5 instances) has no text of its own: it is a Collection List bound to the **Stats** CMS collection (`67b5afb8a3478762e52566a1`). All 3 items are correct and published: `5,000+`, `120+`, `45+`. No instance has bad source data.
+- The live site **does** show `5,0+`. Cause is in `js/reveals.js` ("Counter Number Rotation Reveal", ~line 1000): `replace(/(\d+)/g, '<span>$1</span>')` splits `5,000+` into `<span>5</span>,<span>000</span>+`, then the GSAP tween targets every span. The `000` span parses to 0 and ends as `0`, so the final text is `5,0+`.
+- Verified on the live site (DOM read after the count-up): `/website-sprint` → `<span>5</span>,<span>0</span>+`, `/webflow` → same. `/outstanding-websites` has the identical split markup (`0,0` / `2,0` while still counting); the animation was too slow in the test browser to see its final value.
+- Server HTML on all three pages has the correct `5,000+`, so the bug is purely the JS.
+- Pages with the Stats Row (live, found by fetching HTML): `/website-sprint`, `/webflow`, `/outstanding-websites`. The other 2 instances are not on a live public page (not found; likely drafts or hidden pages).
+- 🟡 **Fix applied locally in `js/reveals.js`** (Counter Number Rotation Reveal, ~lines 996-1040): regex is now `/\d[\d,]*/` (one span per number, value in `data-value`), and each span is tweened from a plain `{v}` object (via `numberWithCommas`) instead of `textContent`, same 0.25s stagger and 2s duration; the text fade-in starts at 0 like the old `"<"`. Checked: `node --check` passes, and the regex/format logic gives `5,000+`, `120+`, `45+`, `10,000+`. **Not tested in a browser**, not committed, not pushed.
+- **Open:** user tests locally (Live Server on a page with the Stats Row, e.g. `/website-sprint`), then commits and pushes (push to `main` = production deploy). After deploy, re-check `/website-sprint`, `/webflow`, `/outstanding-websites` end at `5,000+`. Old dead code (`countUp`, `swapNodes`, `counterLimit`) left untouched.
+
+### 🟡 In progress — Reveals reference doc (draft)
+- Added `docs/reveals.md` (draft, from reading `reveals.js`, `services.js`, `article_reveals.js`, `parallax.js`, `script-loader.js`, top of `main.js`, related CSS) and a pointer in `CLAUDE.md` ("Reveals and scroll animations" section). Uncommitted.
+- Webflow-side markup and per-page usage were **not** checked. Unconfirmed items are marked `(?)` in the doc, and section 9 lists open questions for the user. Section 6 ("Conflicts", added 2026-12-18 on user's request) states the hard rule that no element may be driven by two reveals (combo classes, nesting, descendant selectors such as `.fwd-sequence-el div`, which also hits SplitType's generated lines/words). The rule is also in the `CLAUDE.md` pointer. **Live scan done (59 pages, static HTML, class-driven reveals only): 2 conflicts**, recorded in the doc ("Known conflicts"): (1) `h4.fwd-overline.fwd-h4` "Head of Design" in the contact modal, on 58 of 59 pages; (2) `div.fwd-overline.fwd-sequence-el` "SERVICES /" on `/services/ai-strategy`, `/brand-systems`, `/intelligent-experiences`. Not fixed (Webflow changes need the user's OK). Dormant: unwrapped `.fwd-sequence-el` block on `/outstanding-websites`. **Open:** user decides on the 2 fixes in Webflow, and whether to make the JS selectors exclude nested/combined triggers.
+- **Open:** user reviews and corrects the doc (design intent, deprecated reveals, which pages use what), then it can be committed. Fix commit `d63e131` (stats counter) is committed locally on `main`, **not pushed**.
+
+### Environment notes
+- Correction to the 2026-12-17 audit below: the `/misc/*` pages return HTTP 401 on the live site (password-protected), so the missing Preloader there is lower priority.
+
+---
+
 ## 2026-12-17 — Preloader coverage audit (Webflow)
 
 **Repo state:** branch `main`, uncommitted change in `handoff.md` (this entry). No code changes (read-only audit of Webflow).
