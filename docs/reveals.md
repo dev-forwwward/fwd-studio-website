@@ -34,7 +34,7 @@ Split at init (SplitType): `.fwd-h1, .heading-style-h1_custom` (words, lines); `
 
 | Selector | Animates | Trigger start | Notes |
 |---|---|---|---|
-| `.fwd-overline` | the element: fade + y 80% | `top bottom` | `.fwd-overline-v2` is split but has no reveal here **(?)** |
+| `.fwd-overline` | the element: fade + y 80% | `top bottom` | `.fwd-overline-v2` is split but has no reveal here **(?)**. `.fwd-overline-nav` (mobile menu "Get in touch") is excluded: the whole `.fwd-navbar-mobile` fades in on open from `js/navigation.js` |
 | `.fwd-h1:not(.fwd-hero-header)`, `.heading-style-h1_custom` | `.word`: fade + y 80% | `top bottom` | `.fwd-hero-header` is split but not animated here; probably animated elsewhere (hero-showreel?) **(?)** |
 | `.fwd-h2`, `.heading-style-h2_custom` | `.line` then `.word` together | `top bottom` | plays once |
 | `.fwd-h3`, `.fwd-h4` (+ `_custom`) | `.line`: fade + y 150% | `bottom bottom` | plays once |
@@ -43,6 +43,7 @@ Split at init (SplitType): `.fwd-h1, .heading-style-h1_custom` (words, lines); `
 | `.fwd-text` | the element, then its `p, div` children | `top bottom` | nested `p/div` also animate, so don't nest `.fwd-text` blocks |
 | `.fwd-fade-in` | element fade + y 100%; add `no-y-up` to skip the y move | `top bottom` | does not include children |
 | `[fwd-blur-reveal]` (custom attribute, not a class) | the element: fade + scale from 0.05, 1.6s `power3.out`, plays once | `top bottom` | for the blurred background shapes (`.fwd-*-glow`, `.*bloom*`). Opacity ends on the element's CSS opacity (`from`, not `fromTo`). Scales from the centre, and it also writes `transform`, so don't put it on an element that another GSAP tween moves (e.g. `.gradient_bloom` is moved by `main.js`) or that carries a trigger class (`.fwd-fade-in`, `.fwd-sequence-el` inside a `.fwd-sequence`) |
+| `[fwd-fade-in-instant]` (custom attribute, not a class) | the element: opacity only, 1s `power2.out`, 0.5s delay (clears the preloader fade) | page load, **no ScrollTrigger** | all matching elements fade together. Opacity ends on the element's CSS opacity. Content that starts visible flashes before the fade unless it is hidden by CSS; if needed set `opacity: 0` on the element in Webflow. Same one-reveal-per-element rule applies |
 | `.fwd-line-divider` | width 0→100%, origin left | `top bottom` | |
 | `.fwd-line-vertical` | height 0→100%, origin top | `bottom 85%` | |
 | `.fwd-button-reveal` | fade + y 20% | `bottom 80%` | |

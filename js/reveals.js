@@ -20,7 +20,8 @@ export function revealsInit() {
         let heading4 = document.querySelectorAll(".fwd-h4, .heading-style-h4_custom");
         let heading5 = document.querySelectorAll(":not(.fwd-collection-grid-wrapper) h5");
 
-        let subtitles = document.querySelectorAll(".fwd-overline");
+        // .fwd-overline-nav lives in the mobile menu, which fades in on open (navigation.js)
+        let subtitles = document.querySelectorAll(".fwd-overline:not(.fwd-overline-nav)");
 
         let bodiesOfText = document.querySelectorAll(".fwd-text");
 
@@ -324,6 +325,19 @@ export function revealsInit() {
                         toggleActions: "play none none none",
                     },
                 });
+            });
+        }
+
+        // Instant Fade-in - opacity only, plays on page load (no ScrollTrigger).
+        // Add the custom attribute `fwd-fade-in-instant` in Webflow. Uses `from`, so opacity ends on
+        // the element's own CSS opacity. Does not touch transforms or children.
+        const fadeInInstantElements = document.querySelectorAll("[fwd-fade-in-instant]");
+        if (fadeInInstantElements.length > 0) {
+            gsap.from(fadeInInstantElements, {
+                opacity: 0,
+                duration: 1,
+                delay: 0.5,
+                ease: "power2.out",
             });
         }
 
