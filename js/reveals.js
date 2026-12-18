@@ -997,7 +997,9 @@ export function revealsInit() {
             const statsItems = document.querySelectorAll(".fwd-stats-collection-item");
             statsItems.forEach((item) => {
                 let itemH2 = item.querySelector(".fwd-landing-success-stories-header");
-                itemH2.innerHTML = itemH2.textContent.replace(/(\d+)/g, '<span>$1</span>');
+                // one span for the whole number (commas included), e.g. "5,000" -> <span data-value="5000">
+                itemH2.innerHTML = itemH2.textContent.replace(/\d[\d,]*/, (m) =>
+                    `<span data-value="${m.replace(/,/g, "")}">${m}</span>`);
 
                 // add two span duplicates for animation
                 let h2Span = item.querySelector(".fwd-landing-success-stories-header span");
@@ -1015,32 +1017,35 @@ export function revealsInit() {
 
             });
 
-            gsap.timeline({
+            const statsTimeline = gsap.timeline({
                 scrollTrigger: {
                     trigger: ".fwd-stats-collection",
                     start: "top bottom",
                     scrub: false
                 }
-            }).from(".fwd-landing-success-stories-header span", {
-                textContent: 0,
-                duration: 2,
-                ease: "power1.in",
-                snap: { textContent: 1 },
-                stagger: {
-                    each: .25,
-                    onUpdate: function () {
-                        this.targets()[0].innerHTML = numberWithCommas(Math.ceil(this.targets()[0].textContent));
-                    },
-                },
-            })
-                .from(".fwd-stats-collection .fwd-landing-text", {
-                    opacity: 0,
-                    y: "50%",
-                    duration: 1,
-                    ease: "power3.out",
-                    stagger: 0.45,
-                    delay: 1
-                }, "<");
+            });
+
+            // Tween a plain value per number (tweening textContent would read "5,000" as 5)
+            document.querySelectorAll(".fwd-landing-success-stories-header span").forEach((span, i) => {
+                const counter = { v: 0 };
+                span.textContent = "0";
+                statsTimeline.to(counter, {
+                    v: Number(span.dataset.value),
+                    duration: 2,
+                    ease: "power1.in",
+                    snap: { v: 1 },
+                    onUpdate: () => { span.textContent = numberWithCommas(counter.v); }
+                }, i * 0.25);
+            });
+
+            statsTimeline.from(".fwd-stats-collection .fwd-landing-text", {
+                opacity: 0,
+                y: "50%",
+                duration: 1,
+                ease: "power3.out",
+                stagger: 0.45,
+                delay: 1
+            }, 0);
 
 
             function numberWithCommas(x) {
