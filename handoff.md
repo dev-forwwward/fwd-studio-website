@@ -133,7 +133,7 @@ Ticket: <link>
 
 ## 2026-12-16 — Message field shown in all modal forms
 
-**Repo state:** branch `main`, uncommitted change in `handoff.md` (this entry). No code changes (Webflow-only). Untracked `.DS_Store` left alone.
+**Repo state:** branch `main`, in sync with `origin/main`. No code changes from this session (Webflow + Make only). 2026-12-22: merged `origin/main` (Beatriz's 17–18 Dec reveal/nav/stats commits, no conflicts) into local `main` and pushed (`9141892`); the push changed only `handoff.md`. Branch `feature/forms-hubspot-standard` holds only old handoff-log commits (its code went out in PR #4); not merged, can be deleted.
 
 ### 🟡 In progress — Show the Message field in modal and page forms (done in Designer, **not published**)
 - Webflow Designer via MCP bridge, site `64e4df4b5857407e7ec7bbe5`. Set the `fwd-field-wrapper` around the `Message` textarea from Hidden (static visibility off) to Visible in:
