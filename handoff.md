@@ -51,6 +51,86 @@ Ticket: <link>
 
 ---
 
+## 2026-12-18 — Navbar reveal conflict check
+
+**Repo state:** branch `main`, uncommitted changes from earlier work (not from this task). No code changes in this task; Webflow only read, nothing edited.
+
+### ✅ Done — Navbar reveal conflict audit
+- Read the `Navbar` component definition on the Forwwward Studio site (component id `0012b3a7-55c9-fed6-22b8-05f22c30faaa`) and compared its classes with `js/main.js`, `js/reveals.js` and `docs/reveals.md` section 6.
+- **No double-driven element found.** The navbar is revealed only by `navbarReveal()` in `js/main.js` (GSAP `from` on `.fwd-navbar-el`, stagger 0.1). The 7 `.fwd-navbar-el` elements are siblings: left wrapper, 5 centre links, right wrapper. None nests another, none carries a `reveals.js` trigger class, and no `.fwd-sequence` / `.fwd-text` container sits inside the navbar.
+- **Watch item, tested live (www.forwwward.studio, 375px emulation, DOM read, no screenshot):** `div.fwd-overline.fwd-overline-nav` ("Get in touch", in `.fwd-navbar-mobile`) gets the overline reveal and the SplitType split while the menu is `display: none`. Before opening the menu its ScrollTrigger was already complete (progress 1, start -812) and the reveal had played unseen. After opening, the text is one `.line`, 107px wide, opacity 1, identity transform: it shows correctly, just without the fade-in. The hidden-split risk did not show up. The page has two navbar instances; only the first got `.is-open`.
+- **Fade-in added (code only, not pushed, not tested in a browser):** `js/navigation.js` fades `.fwd-navbar-mobile` in (0.4s) when the hamburger opens the menu. `js/reveals.js` overline selector now excludes `.fwd-overline-nav`, so the overline has one driver. `docs/reveals.md` overline row updated. Test with Live Server on a Webflow staging page at ≤ 991px before pushing (push = production deploy).
+- **Home page shows two navbars (found 2026-12-18, live site + Webflow read-only):** the Home page (`69fb1ae176ab9a85177e5329`) has two `Navbar` component instances: one at the top of `<body>` (with the `*-hp-navbar-*` tracking IDs overridden) and one at the bottom after `.fwd-cursor-container` (no overrides). Both are `position: fixed` at the same spot, so they stack and the later one is on top. On mobile a tap on the burger hits the second navbar, but `navigationInit()` binds `document.querySelector(".fwd-navbar")` / the first burger only, so the menu never opens. `navbarReveal()` also animates both sets of `.fwd-navbar-el`, which fits the in-and-out on load. Not changed yet. Not checked: other pages, and whether a Webflow interaction on the navbar root also fades it (it has an inline opacity/transform style and `data-w-id`).
+- **Navbar hides and reveals on Home refresh (traced 2026-12-18, live site, read-only):** two systems drive the navbar. (1) Legacy Webflow IX2 action list `a-24` "Page Intro ALT" (PAGE_FINISH on the Home page) sets the navbar root (`data-w-id 0012b3a7-55c9-fed6-22b8-05f22c30faaa`, i.e. the component root) to opacity 0 about 120ms into the intro, then fades it back to 1 over 500ms at ~+500ms of the last step (also a TRANSFORM_MOVE on the same target). (2) `navbarReveal()` in `js/main.js` does `gsap.from(".fwd-navbar-el")` (opacity 0, y 20%, 0.2s delay, or 2.4s on a first visit), so the children snap from visible to hidden once the module loads, then fade in. Sampled timeline (iframe, throttled): visible at ~150ms → children hidden ~740ms → root hidden ~2.4s → children fade in ~3.7s → root fades in ~4.2s. IX2 does not show up in `data_interactions_tool` (that only lists IX3), so it must be edited in the Designer's Interactions panel. The live site still rendered 2 navbars when sampled, so the duplicate-instance fix was not published yet. Nothing changed.
+- **Decision (2026-12-18): keep GSAP only for the Home navbar reveal.** Remove the Navbar steps (move + opacity, at the intro's 120ms and 500ms steps) from the legacy IX2 list "Page Intro ALT" (`a-24`). Webflow MCP cannot edit legacy IX2 (`data_interactions_tool` is IX3 only), so this is a **manual Designer step, not done yet**. `a-24` is shared with `/misc/old-home` and `/misc/new-home-dev` (ignored on purpose). After publishing, re-check on Home: no root fade, and no flash of the nav over the preloader on a first visit.
+- **Open:** confirm the page-level wrapper of the Navbar instance is not inside a trigger container (only the component was checked). Decide whether the missing fade-in on the menu overline matters.
+
+
+**Repo state:** branch `main`, uncommitted change in `css/styles.css` (plus earlier uncommitted files). Not pushed.
+
+### 🟡 In progress — `.line` taller than its heading / `.word` children
+- Cause, checked live on https://www.forwwward.studio/website-sprint: (1) Webflow head custom code has `.line { line-height: normal; }`, loaded after `styles.css`, so it beats the `line-height: inherit` at `styles.css:570`; `.word` had `line-height: initial` (= normal). (2) `.word` is `inline-block`, so baseline alignment adds a descender gap to the `.line` box.
+- Changed `css/styles.css`: `.word { line-height: initial }` replaced by `.word { vertical-align: top }` (line-height now inherits).
+- Tested only by injecting CSS in the live page: hero heading 140px → 123px (one line 61.6px = 56px × 1.1) with `.line` line-height `inherit` and `.word` `vertical-align: top`.
+- **Open:** the `.line { line-height: normal; }` rule in Webflow head custom code still overrides `inherit`; it must be removed (check first why it was added; it sits next to `.fwd-landing-faq-question`). Until then the `styles.css` change only fixes the `.word` side.
+- **Open:** not checked for clipped descenders/accents (`overflow: hidden`) on `line-height: 1` headings, or on other pages. Global effect on all `heading-style-*_custom` / `.fwd-h*` headings.
+
+---
+
+## 2026-12-18 — Blurred background audit + `fwd-blur-reveal`
+
+**Repo state (reviewed 2026-12-18):** branch `main` = `origin/main` at `8d026ac`, so the reveal code below is **pushed and live via jsDelivr** (commits `cf02163` blur reveal, `8d026ac` instant fade-in; `f4addf7` is an unrelated `.word` line-height CSS fix). Uncommitted, not from this task: `js/main.js` (first-visit `navbarReveal` delay 2.4→4.5, text-scrub stagger 0.2→0.5, `scrub` 3→1) and `js/navigation.js` (only commented-out code, no effect), plus this file.
+
+### ✅ Done — `[fwd-blur-reveal]` reveal (code only)
+- Added to `js/reveals.js` (after the `.fwd-fade-in` block): `[fwd-blur-reveal]` elements fade in and scale from 0.05, 1.6s `power3.out`, ScrollTrigger `top bottom`, plays once. Uses `gsap.from`, so opacity ends on the CSS value (.8 / .6 on the blooms). Documented in `docs/reveals.md` section 3. Syntax checked with `node --check`; not tested in a browser.
+- **Open:** `.gradient_bloom` on the test page `/misc/home-v3-test-v2` was left without the attribute (`main.js` also moves it with GSAP, so the scale would conflict). `fwd-fade-in-instant` is not on any element yet.
+- Added `[fwd-fade-in-instant]` to `js/reveals.js` (opacity-only fade on page load, 1s, 0.5s delay, no ScrollTrigger) and documented it in `docs/reveals.md`. Not used on any element yet; syntax-checked only.
+- **Code review of the pushed reveal code (2026-12-18):** both blocks use `gsap.from`, are guarded by `.length > 0`, and don't touch other reveals; syntax passes `node --check`. Not yet verified in a browser. Notes: `[fwd-fade-in-instant]` runs with a fixed 0.5s delay and tweens all matches as one batch; the blur reveal ignores the `.fwd-overline-nav` change (separate session: overline reveal now skips `.fwd-overline-nav`, documented in `docs/reveals.md`).
+- **Webflow changes (not published at the time of writing; the live site only gets them when published):** `fwd-blur-reveal` attribute added to `.fwd-trust-section-glow` (Home), the blooms in the CTA v2 / CTA v3 / CTA AboutPage components, and `.fwd-landing-bg-bloom` (Outstanding Websites, where the dormant `.fwd-sequence-el` class was also removed). Also created combo `.vert-gradient-blue.fwd-fade-in` and applied it to the only `.vert-gradient-blue` element, on Website Sprint (checked all non-draft pages and components).
+- **Open:** legacy Webflow IX2 interactions could not be read through the Webflow tool (IX3 list is empty); check the Designer.
+
+## 2026-12-18 — Stats Row "5,0" check
+
+
+**Repo state:** branch `main`, uncommitted changes in `handoff.md` (this entry) and `js/reveals.js` (counter fix, **not committed or pushed**). No Webflow changes.
+
+### ✅ Done — Check Stats Row instances for "5,0" instead of "5,000+"
+- `Stats Row` component (`cc98df33-6550-406e-0ec0-43ef9d399eab`, 5 instances) has no text of its own: it is a Collection List bound to the **Stats** CMS collection (`67b5afb8a3478762e52566a1`). All 3 items are correct and published: `5,000+`, `120+`, `45+`. No instance has bad source data.
+- The live site **does** show `5,0+`. Cause is in `js/reveals.js` ("Counter Number Rotation Reveal", ~line 1000): `replace(/(\d+)/g, '<span>$1</span>')` splits `5,000+` into `<span>5</span>,<span>000</span>+`, then the GSAP tween targets every span. The `000` span parses to 0 and ends as `0`, so the final text is `5,0+`.
+- Verified on the live site (DOM read after the count-up): `/website-sprint` → `<span>5</span>,<span>0</span>+`, `/webflow` → same. `/outstanding-websites` has the identical split markup (`0,0` / `2,0` while still counting); the animation was too slow in the test browser to see its final value.
+- Server HTML on all three pages has the correct `5,000+`, so the bug is purely the JS.
+- Pages with the Stats Row (live, found by fetching HTML): `/website-sprint`, `/webflow`, `/outstanding-websites`. The other 2 instances are not on a live public page (not found; likely drafts or hidden pages).
+- 🟡 **Fix applied locally in `js/reveals.js`** (Counter Number Rotation Reveal, ~lines 996-1040): regex is now `/\d[\d,]*/` (one span per number, value in `data-value`), and each span is tweened from a plain `{v}` object (via `numberWithCommas`) instead of `textContent`, same 0.25s stagger and 2s duration; the text fade-in starts at 0 like the old `"<"`. Checked: `node --check` passes, and the regex/format logic gives `5,000+`, `120+`, `45+`, `10,000+`. **Not tested in a browser**, not committed, not pushed.
+- **Open:** user tests locally (Live Server on a page with the Stats Row, e.g. `/website-sprint`), then commits and pushes (push to `main` = production deploy). After deploy, re-check `/website-sprint`, `/webflow`, `/outstanding-websites` end at `5,000+`. Old dead code (`countUp`, `swapNodes`, `counterLimit`) left untouched.
+
+### 🟡 In progress — Reveals reference doc (draft)
+- Added `docs/reveals.md` (draft, from reading `reveals.js`, `services.js`, `article_reveals.js`, `parallax.js`, `script-loader.js`, top of `main.js`, related CSS) and a pointer in `CLAUDE.md` ("Reveals and scroll animations" section). Uncommitted.
+- Webflow-side markup and per-page usage were **not** checked. Unconfirmed items are marked `(?)` in the doc, and section 9 lists open questions for the user. Section 6 ("Conflicts", added 2026-12-18 on user's request) states the hard rule that no element may be driven by two reveals (combo classes, nesting, descendant selectors such as `.fwd-sequence-el div`, which also hits SplitType's generated lines/words). The rule is also in the `CLAUDE.md` pointer. **Live scan done (59 pages, static HTML, class-driven reveals only): 2 conflicts**, recorded in the doc ("Known conflicts"): (1) `h4.fwd-overline.fwd-h4` "Head of Design" in the contact modal, on 58 of 59 pages; (2) `div.fwd-overline.fwd-sequence-el` "SERVICES /" on `/services/ai-strategy`, `/brand-systems`, `/intelligent-experiences`. Not fixed (Webflow changes need the user's OK). Dormant: unwrapped `.fwd-sequence-el` block on `/outstanding-websites`. **Open:** user decides on the 2 fixes in Webflow, and whether to make the JS selectors exclude nested/combined triggers.
+- **Open:** user reviews and corrects the doc (design intent, deprecated reveals, which pages use what), then it can be committed. Fix commit `d63e131` (stats counter) is committed locally on `main`, **not pushed**.
+
+### Environment notes
+- Correction to the 2026-12-17 audit below: the `/misc/*` pages return HTTP 401 on the live site (password-protected), so the missing Preloader there is lower priority.
+
+---
+
+## 2026-12-17 — Preloader coverage audit (Webflow)
+
+**Repo state:** branch `main`, uncommitted change in `handoff.md` (this entry). No code changes (read-only audit of Webflow).
+
+### ✅ Done — Check every published page for the Preloader component
+- Site `64e4df4b5857407e7ec7bbe5`, component `Preloader` (`d7bbb31e-4219-fcf5-ac76-fa7620e2c92f`, 49 instances site-wide). Listed 82 pages, skipped the 8 drafts, queried each of the other 74 for a Preloader instance via Webflow MCP.
+- **46 pages have it**, including Home, Services (+3 sub-pages), Studio, Work, all case studies, Contact, Blog, Webflow, Thank You, 404, 401, Blog Posts and Legals templates.
+- **28 pages do not.** Every live, user-facing page has it; the gaps are all test/backup pages or CMS templates not set to publish:
+  - `/misc/` test and backup pages (18): new-home-dev, home-v3-test-v1, home-v3-test-v2, reel-page, home---dev, home---dev-spline, tst-calendly-page-2, tst-calendly-page-3, tst-form-2, branding, branding-tst, ui-ux-landing---section-backup, case-test-1, case-test-2, work-test, components-backups, case-backup, old-home.
+  - CMS templates with `shouldPublish: false` (10): label-awwwards, stats, blog-categorie, faq, projects-test, team, testimonials, project-category, projects, industries.
+- Not checked visually. Tool counts instances only; it does not check the instance is visible or placed correctly.
+- **Open:** user decides if any of the 18 `/misc/` pages are still reachable and need a Preloader or should be unpublished. Nothing was changed.
+
+### Environment notes
+- Webflow data API rate-limits at about 6 element queries per 20 s. Run page checks in batches of 5-6 with a pause.
+
+---
+
 ## 2026-12-16 — Message field shown in all modal forms
 
 **Repo state:** branch `main`, uncommitted change in `handoff.md` (this entry). No code changes (Webflow-only). Untracked `.DS_Store` left alone.

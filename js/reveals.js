@@ -20,7 +20,8 @@ export function revealsInit() {
         let heading4 = document.querySelectorAll(".fwd-h4, .heading-style-h4_custom");
         let heading5 = document.querySelectorAll(":not(.fwd-collection-grid-wrapper) h5");
 
-        let subtitles = document.querySelectorAll(".fwd-overline");
+        // .fwd-overline-nav lives in the mobile menu, which fades in on open (navigation.js)
+        let subtitles = document.querySelectorAll(".fwd-overline:not(.fwd-overline-nav)");
 
         let bodiesOfText = document.querySelectorAll(".fwd-text");
 
@@ -309,6 +310,37 @@ export function revealsInit() {
             });
         }
 
+        // Blur Reveal - fade in + scale up from .05, for the blurred decorative background shapes
+        const blurRevealElements = document.querySelectorAll("[fwd-blur-reveal]");
+        if (blurRevealElements.length > 0) {
+            blurRevealElements.forEach((blurEl) => {
+                gsap.from(blurEl, {
+                    opacity: 0,
+                    scale: 0.05,
+                    duration: 2.5,
+                    ease: "power3.out",
+                    scrollTrigger: {
+                        trigger: blurEl,
+                        start: "top bottom",
+                        toggleActions: "play none none none",
+                    },
+                });
+            });
+        }
+
+        // Instant Fade-in - opacity only, plays on page load (no ScrollTrigger).
+        // Add the custom attribute `fwd-fade-in-instant` in Webflow. Uses `from`, so opacity ends on
+        // the element's own CSS opacity. Does not touch transforms or children.
+        const fadeInInstantElements = document.querySelectorAll("[fwd-fade-in-instant]");
+        if (fadeInInstantElements.length > 0) {
+            gsap.from(fadeInInstantElements, {
+                opacity: 0,
+                duration: 1,
+                delay: 0.5,
+                ease: "power2.out",
+            });
+        }
+
         // Line Divider - Reveal
         if (lineDividers) {
             lineDividers.forEach((line) => {
@@ -389,17 +421,17 @@ export function revealsInit() {
                             stagger: 0.1,
                             delay: 0.2,
                         })
-                    .fromTo(btn.querySelectorAll("p, div, span"), {
-                        opacity: 0,
-                        y: "20%",
-                    },
-                        {
-                            opacity: 1,
-                            y: "0%",
-                            duration: 0.6,
-                            ease: "power3.out",
-                            stagger: 0.1
-                        }, "<");
+                    // .fromTo(btn.querySelectorAll("p, div, span"), {
+                    //     opacity: 0,
+                    //     y: "20%",
+                    // },
+                    //     {
+                    //         opacity: 1,
+                    //         y: "0%",
+                    //         duration: 0.6,
+                    //         ease: "power3.out",
+                    //         stagger: 0.1
+                    //     }, "<");
             });
         }
 
@@ -997,7 +1029,9 @@ export function revealsInit() {
             const statsItems = document.querySelectorAll(".fwd-stats-collection-item");
             statsItems.forEach((item) => {
                 let itemH2 = item.querySelector(".fwd-landing-success-stories-header");
-                itemH2.innerHTML = itemH2.textContent.replace(/(\d+)/g, '<span>$1</span>');
+                // one span for the whole number (commas included), e.g. "5,000" -> <span data-value="5000">
+                itemH2.innerHTML = itemH2.textContent.replace(/\d[\d,]*/, (m) =>
+                    `<span data-value="${m.replace(/,/g, "")}">${m}</span>`);
 
                 // add two span duplicates for animation
                 let h2Span = item.querySelector(".fwd-landing-success-stories-header span");
@@ -1015,32 +1049,35 @@ export function revealsInit() {
 
             });
 
-            gsap.timeline({
+            const statsTimeline = gsap.timeline({
                 scrollTrigger: {
                     trigger: ".fwd-stats-collection",
                     start: "top bottom",
                     scrub: false
                 }
-            }).from(".fwd-landing-success-stories-header span", {
-                textContent: 0,
-                duration: 2,
-                ease: "power1.in",
-                snap: { textContent: 1 },
-                stagger: {
-                    each: .25,
-                    onUpdate: function () {
-                        this.targets()[0].innerHTML = numberWithCommas(Math.ceil(this.targets()[0].textContent));
-                    },
-                },
-            })
-                .from(".fwd-stats-collection .fwd-landing-text", {
-                    opacity: 0,
-                    y: "50%",
-                    duration: 1,
-                    ease: "power3.out",
-                    stagger: 0.45,
-                    delay: 1
-                }, "<");
+            });
+
+            // Tween a plain value per number (tweening textContent would read "5,000" as 5)
+            document.querySelectorAll(".fwd-landing-success-stories-header span").forEach((span, i) => {
+                const counter = { v: 0 };
+                span.textContent = "0";
+                statsTimeline.to(counter, {
+                    v: Number(span.dataset.value),
+                    duration: 2,
+                    ease: "power1.in",
+                    snap: { v: 1 },
+                    onUpdate: () => { span.textContent = numberWithCommas(counter.v); }
+                }, i * 0.25);
+            });
+
+            statsTimeline.from(".fwd-stats-collection .fwd-landing-text", {
+                opacity: 0,
+                y: "50%",
+                duration: 1,
+                ease: "power3.out",
+                stagger: 0.45,
+                delay: 1
+            }, 0);
 
 
             function numberWithCommas(x) {

@@ -122,7 +122,7 @@ export function mainInit() {
         sessionStorage.setItem("sessionInit", true);
 
         // Reveal hero content (timed)
-        navbarReveal(2.4);
+        navbarReveal(4.5);
         heroContentReveal(2.8);
     } else {
         navbarReveal(0.2);
@@ -371,7 +371,7 @@ export function mainInit() {
             opacity: 0.15,
             // color: 'var(--neutral--200)',
             // Stagger animation of each word
-            stagger: 0.2,
+            stagger: 0.5,
             scrollTrigger: {
                 trigger: ".section_layout484",
                 // markers: true,
@@ -380,7 +380,7 @@ export function mainInit() {
                 // End animation when .section_layout484 reaches certain part of the viewport
                 end: endValue,
                 // Smooth transition based on scroll position
-                scrub: 3
+                scrub: 1
             },
             duration: .5
         });

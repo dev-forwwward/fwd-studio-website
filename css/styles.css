@@ -538,7 +538,6 @@ html.lenis {
 /*
 * FORM 
 */
-
 form label.error {
     color: #ff5555;
     font-size: 14px;
@@ -584,7 +583,9 @@ h2 {
 }
 
 .word {
-    line-height: initial;
+    /* line-height comes from the shared rule above (inherit). vertical-align: top
+       stops the inline-block baseline/descender gap from inflating .line. */
+    vertical-align: top;
 }
 
 .fwd-hero-message-gradient-wrapper .word,
@@ -886,7 +887,6 @@ body.contact-modal-open .modal-container  {
 /*
     Thank You Page
 */
-
 .fwd-landing-hero-thank-you-bg-glass {
     background: linear-gradient(206deg, rgba(251, 253, 255, 0.00) -39.21%, rgba(240, 247, 251, 0.21) 33.13%, rgba(217,233, 242, 0.3) 83.57%);
 }
