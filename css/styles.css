@@ -1138,3 +1138,116 @@ body.contact-modal-open .modal-container  {
         animation: none !important;
     }
 }
+
+/*
+* WORK PAGE V2
+* Page: /work-v2. Script: js/work-v2.js. Base styles of these classes live in Webflow.
+*/
+
+/* Default view, 8-card pattern: wide left / 3 cards / wide right / 3 cards */
+@media screen and (min-width: 992px) {
+    .fwd-work-v2-projects:not(.is-filtered):not(.is-list) .fwd-work-v2-item.is-project:nth-child(8n+1) { grid-column: span 2; }
+    .fwd-work-v2-projects:not(.is-filtered):not(.is-list) .fwd-work-v2-item.is-project:nth-child(8n+2) { grid-column-start: 1; }
+    .fwd-work-v2-projects:not(.is-filtered):not(.is-list) .fwd-work-v2-item.is-project:nth-child(8n+5) { grid-column: 2 / span 2; }
+}
+/* "Your project?" tile: arrow hover */
+.fwd-work-v2-cta:hover .fwd-work-v2-cta-icon,
+.fwd-work-v2-cta:focus-visible .fwd-work-v2-cta-icon {
+    background-image: radial-gradient(circle, var(--white), var(--neutral--200));
+}
+
+/* Hero title once the site's reveal has split it into lines and words: keep the staggered
+      layout, and don't clip the last letter (negative tracking) */
+.fwd-work-v2-title > .line { display: flex !important; flex-direction: column; align-items: flex-start; }
+.fwd-work-v2-title .line,
+.fwd-work-v2-title .word { overflow: visible clip; }
+
+/* Service filter (script: js/work-v2.js) */
+[data-work][hidden] { display: none !important; }
+.w-mod-js [data-work="list"]:not([data-ready]) > :nth-child(n+10) { display: none; }
+.fwd-work-v2-pills { scrollbar-width: none; }
+.fwd-work-v2-pills::-webkit-scrollbar { display: none; }
+
+/* Chips: the cross opens when a service is on */
+.fwd-work-v2-pill { transition: background-color 200ms ease, border-color 200ms ease, color 200ms ease, padding 200ms ease; }
+.fwd-work-v2-pill:focus-visible { outline: 2px solid var(--black); outline-offset: -4px; }
+.fwd-work-v2-pill.is-active:focus-visible { outline-color: var(--white); }
+.fwd-work-v2-pill-remove { transition: width 200ms ease, margin 200ms ease, opacity 200ms ease; }
+.fwd-work-v2-pill-remove svg { flex-shrink: 0; }
+.fwd-work-v2-pill.is-active:not([data-service="all"]) { padding-left: 0.75rem; }
+.fwd-work-v2-pill.is-active .fwd-work-v2-pill-remove { width: 1rem; margin-right: 0.5rem; opacity: 1; }
+
+/* Phone: a tapped chip stops short of the screen edge, with room for its cross */
+@media screen and (max-width: 767px) {
+    .fwd-work-v2-pills { scroll-padding-inline: 3rem; }
+}
+
+/* Results view: even grid, no "Your project?" tile */
+.fwd-work-v2-projects.is-filtered .fwd-work-v2-cta { display: none; }
+@media screen and (min-width: 768px) {
+    .fwd-work-v2-projects.is-filtered .fwd-work-v2-card-text { min-height: 3rem; }
+}
+/* Grid / List toggle */
+.fwd-work-v2-view-button { transition: background-color 200ms ease, color 200ms ease; }
+.fwd-work-v2-view-button:focus-visible { outline: 2px solid var(--black); outline-offset: -4px; }
+.fwd-work-v2-view-button.is-active:focus-visible { outline-color: var(--white); }
+
+/* List view: the same cards, laid out as rows (desktop only) */
+@media screen and (min-width: 992px) {
+    .fwd-section.fwd-work-v2-projects.is-list { padding-top: 5rem; padding-bottom: 5rem; }
+    .is-list .fwd-work-v2-grid { row-gap: 0; }
+    .is-list .fwd-work-v2-item { grid-column: 1 / -1; }
+    .is-list .fwd-work-v2-cta,
+    .is-list .fwd-work-v2-card-media { display: none; }
+    .is-list .fwd-work-v2-more { margin-top: 4rem; }
+    .is-list .fwd-work-v2-preview { display: block; visibility: hidden; opacity: 0; }
+
+    .is-list .fwd-work-v2-card {
+        position: relative; flex-direction: row; align-items: center; gap: 2rem;
+        padding: 1.75rem 0; border-bottom: 1px solid var(--neutral--200);
+        transition: border-color 200ms ease-out;
+    }
+    .is-list .fwd-work-v2-card-link { width: auto; min-width: 0; flex: 1; }
+    .is-list .fwd-work-v2-card-link::after { content: ""; position: absolute; inset: 0; z-index: 1; }
+    .is-list .fwd-work-v2-card-link:focus-visible { outline: none; }
+    .is-list .fwd-work-v2-card-link:focus-visible::after { outline: 2px solid var(--black); outline-offset: 4px; }
+    .is-list .fwd-work-v2-card-media + div { display: flex; align-items: center; gap: 2rem; }
+    .is-list .fwd-work-v2-card-title {
+        width: 20rem; flex-shrink: 0; font-size: 2rem; line-height: 2.5rem; letter-spacing: -1px;
+        transition: color 200ms ease-out;
+    }
+    .is-list .fwd-work-v2-card .fwd-work-v2-card-text {
+        display: -webkit-box; min-width: 0; min-height: 0; flex: 1; overflow: hidden;
+        -webkit-box-orient: vertical; -webkit-line-clamp: 2; transition: color 200ms ease-out;
+    }
+    /* Services as one line of text: "Brand Systems · AI Strategy & Scaling" */
+    .is-list .fwd-work-v2-card-link + * { width: 12rem; flex-shrink: 0; }
+    .is-list .fwd-work-v2-tags { display: block; color: var(--neutral--500); font-size: 0.75rem; line-height: 1rem; letter-spacing: 0.04em; transition: color 200ms ease-out; }
+    .is-list .fwd-work-v2-tags > *, .is-list .fwd-work-v2-tag { display: inline; }
+    .is-list .fwd-work-v2-tags > * + *::before { content: " \00b7  "; }
+    .is-list .fwd-work-v2-tag { padding: 0; background-color: transparent; color: inherit; font-size: inherit; line-height: inherit; letter-spacing: inherit; text-transform: none; white-space: normal; }
+    .is-list .fwd-work-v2-row-arrow { display: block; opacity: 0; transition: opacity 200ms ease-out; }
+
+    /* Active row stays black, the others fade back */
+    .is-list [data-work="list"]:hover .fwd-work-v2-card:not(:hover) :is(.fwd-work-v2-card-title, .fwd-work-v2-card-text, .fwd-work-v2-tags) { color: var(--neutral--300); }
+    .is-list .fwd-work-v2-card:hover { border-bottom-color: var(--black); }
+    .is-list .fwd-work-v2-card:hover .fwd-work-v2-row-arrow,
+    .is-list .fwd-work-v2-card-link:focus-visible ~ .fwd-work-v2-row-arrow { opacity: 1; }
+
+    .fwd-work-v2-preview img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; }
+}
+@media screen and (min-width: 992px) and (max-width: 1279px) {
+    .is-list .fwd-work-v2-preview { width: 18rem; height: 12rem; }
+}
+@media screen and (min-width: 1280px) {
+    .is-list .fwd-work-v2-card-title { width: 30rem; font-size: 2.5rem; line-height: 3rem; }
+    .is-list .fwd-work-v2-card-link + * { width: 14rem; }
+}
+@media screen and (min-width: 1440px) {
+    .is-list .fwd-work-v2-card-title { width: 35rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .fwd-work-v2-pill, .fwd-work-v2-pill-remove, .fwd-work-v2-view-button, .is-list .fwd-work-v2-card,
+    .is-list .fwd-work-v2-card-title, .is-list .fwd-work-v2-card .fwd-work-v2-card-text,
+    .is-list .fwd-work-v2-tags, .is-list .fwd-work-v2-row-arrow { transition: none; }
+}

@@ -51,6 +51,26 @@ Ticket: <link>
 
 ---
 
+## 2026-12-23 — Work v2 code moved from Webflow to the repo
+
+**Repo state:** branch `work-v2` (from `main` at `0872d27`), local only. Uncommitted: `js/work-v2.js` (new), `js/script-loader.js`, `css/styles.css`, `docs/reveals.md`, `handoff.md`. Nothing changed in Webflow.
+
+### 🟡 In progress — Move `/work-v2` custom code into the repo
+- **Done in the repo:** CSS appended to `css/styles.css` ("WORK PAGE V2"), script in `js/work-v2.js`, `workV2Init()` called right after `youIfDirectedInit()`. Both files are the provided ones, unedited, and match the code in Webflow (only comments and the init wrapper differ).
+- **Tested in a simulation** (headless Chrome, saved staging page, Webflow copy vs this branch, at 1920, 1440, 1100, 800 and 390px): no differences in position, size, colours, font size, display or opacity in the projects section and title, across Grid, Load more, one and two filters, All, List and back to Grid. Card reveals, List hover image and "Enter" bubble gave the same results. No new JS errors.
+- **Not tested:** real staging with `?dev=true`, other browsers, real phones, animation smoothness.
+- The code stays in the repo by team decision (exception to the "single-page CSS goes in Webflow page settings" rule).
+- **Next, in this order:**
+  1. Webflow > Work v2 > settings > Custom code: save a copy of both boxes, then empty them. Leave the site-wide code alone. Publish to **staging only** (Bernardo publishes).
+  2. Live Server on port 5500, open `https://forwwward-studio-dev.webflow.io/work-v2?dev=true` and check filters, Grid / List, Load more, reveals, hover, phone width.
+  3. Commit, merge to `main`, check staging without `?dev=true`. Until the merge, staging without `?dev=true` shows the page without this code.
+- **Before launch:** the live site is locked to commit `d63e131` in Webflow's site-wide custom code (head: CSS, footer: JS; confirmed in the live HTML 2026-12-23). Both must point to a commit that includes this work. That also brings live the other `main` changes made since 2026-12-18.
+
+### Environment notes
+- Staging loads `@latest` (= `main`); live loads the locked commit. So a push to `main` reaches staging, not live, while the lock is in place. `CLAUDE.md` still says a push to `main` is a production deploy.
+
+---
+
 ## 2026-12-18 — Navbar reveal conflict check
 
 **Repo state:** branch `main`, uncommitted changes from earlier work (not from this task). No code changes in this task; Webflow only read, nothing edited.

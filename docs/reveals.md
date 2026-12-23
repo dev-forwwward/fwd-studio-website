@@ -58,6 +58,11 @@ Article rich text (`js/article_reveals.js`, runs on `.fwd-article-content-sectio
 - **`.fwd-image-wrapper-auto`**: same effect, plays on page load, no ScrollTrigger. Whether CSS hides it initially is **(?)**.
 - Homepage featured work: `.fwd-section-selected-work` triggers (`top 45%`) the same wipe on `.fwd-collection-grid-image-wrapper` and `.fwd-collection-grid-item-image`, then fades in `.fwd-collection-grid-title-wrapper`.
 - Work page (`.fwd-work-hero` plus the grid wrappers): same wipe, timed on page load (`delay: 1`), not scroll.
+- **Work page v2 cards** (`/work-v2`, `cardReveals()` in `js/work-v2.js`, not `reveals.js`): covers featured cards (`.fwd-work-v2-item.is-featured`), the project cards in `[data-work="list"]` and the "Your project?" tile (`.fwd-work-v2-cta`).
+  - **Effect:** `.fwd-work-v2-card-media` (or the tile itself) wipes open left to right with `clip-path` (1s); then the last child of `.fwd-work-v2-card-link` and the element after the link fade in with y 8% (1.5s, 0.2s later, 0.1s apart).
+  - **Trigger:** once, when the top of the card passes 70% of the screen. Uses IntersectionObserver and the Web Animations API, not GSAP / ScrollTrigger, because cards come and go with the filter and Load more. Starts 0.6s after init if there is a `.preloader`, and waits up to 1s for the card image.
+  - **Filter or Grid / List change:** pending reveals finish at once, then a short fade (0.3s), or a staggered rise for List rows (0.6s, 0.05s apart). Load more reveals the new cards on scroll in Grid, and uses the rise in List.
+  - **Conflicts:** don't put a trigger class (section 6) on, inside or around these cards. The page title is separate: it uses the normal `.fwd-h1` reveal.
 
 ## 5. Page/section-specific reveals (selector-guarded)
 
@@ -80,6 +85,7 @@ Article rich text (`js/article_reveals.js`, runs on `.fwd-article-content-sectio
 - `.fwd-text`, `.fwd-fade-in`, `.fwd-line-divider`, `.fwd-line-vertical`, `.fwd-button-reveal`;
 - `.fwd-sequence` / `.fwd-sequence-fast` (+ `.fwd-sequence-el`), `.fwd-tab-sequence` (+ `-bg`, `-el`);
 - `.fwd-image-wrapper`, `.fwd-image-wrapper-auto`;
+- the Work page v2 cards and tile (`.fwd-work-v2-item`, `.fwd-work-v2-cta`, section 4);
 - the attribute/section reveals in section 5 (`[parallax-item]`, `[load-bar-section]`, `[multi-bar-load-timeline]`, stats, services, and so on).
 
 **The ways it goes wrong:**
