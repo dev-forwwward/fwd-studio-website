@@ -40,6 +40,9 @@ Before adding or changing any reveal, scroll animation, SplitType text effect, c
 ### `css/`
 [css/styles.css](css/styles.css) is the global override sheet (it `@import`s `showreel.css`). It mostly adjusts Webflow classes and states.
 
+### Page-specific code
+Page-specific CSS goes in `css/pages/<page>.css`, loaded only by that page in Webflow. Page-specific JS goes in `js/<page>.js`. Never add page-specific code to `css/styles.css` or another shared file. Ask before editing `css/styles.css`.
+
 ### `dev/` — legacy, don't edit
 Snapshot of an older non-module version (scripts wrapped in `DOMContentLoaded`, plus a Parcel `package.json` pointing at a `src/` that doesn't exist). Unchanged since the initial commit. Work in `js/` and `css/`.
 

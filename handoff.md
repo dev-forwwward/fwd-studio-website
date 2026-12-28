@@ -51,12 +51,27 @@ Ticket: <link>
 
 ---
 
+## 2026-12-28 — Work v2 CSS moved to its own page file
+
+**Repo state:** branch `work-v2`, committed locally, not pushed, not merged. Nothing changed in Webflow.
+
+### ✅ Done — Page-specific CSS out of `css/styles.css`
+- "WORK PAGE V2" section moved from `css/styles.css` to new `css/pages/work-v2.css`. Rules byte-identical (checked with `diff` against the section in the previous commit); only one header comment line added. `css/styles.css` is now identical to `main` (`git diff main -- css/styles.css` empty).
+- `js/work-v2.js` (comment on line 2 now points at the new file) and its import + call in `js/script-loader.js` kept.
+- `CLAUDE.md`: new "Page-specific code" section (page CSS in `css/pages/<page>.css`, page JS in `js/<page>.js`, nothing page-specific in shared files, ask before editing `css/styles.css`).
+- New `.claude/settings.json` (committed, for the team): `permissions.ask` = `Edit(/css/styles.css)`. No such file existed before.
+- The purge workflow already covers `css/**`, so the new file is purged on push with no workflow change.
+- **Open:** the `/work-v2` page in Webflow must load `css/pages/work-v2.css` (page settings > Custom code, head), with the same `?dev=true` switch to Live Server as the site head code. Until that is added, the page gets the JS but none of this CSS. Not done (Webflow change).
+- **Open:** `css/pages/` has no "This page is protected" `index.html` placeholder like `css/` has. Add one if the jsDelivr directory listing should stay hidden.
+
+---
+
 ## 2026-12-23 — Work v2 code moved from Webflow to the repo
 
-**Repo state:** branch `work-v2` (from `main` at `0872d27`), local only. Uncommitted: `js/work-v2.js` (new), `js/script-loader.js`, `css/styles.css`, `docs/reveals.md`, `handoff.md`. Nothing changed in Webflow.
+**Repo state:** branch `work-v2` (from `main` at `0872d27`), committed as `cb6d609`. Nothing changed in Webflow.
 
 ### 🟡 In progress — Move `/work-v2` custom code into the repo
-- **Done in the repo:** CSS appended to `css/styles.css` ("WORK PAGE V2"), script in `js/work-v2.js`, `workV2Init()` called right after `youIfDirectedInit()`. Both files are the provided ones, unedited, and match the code in Webflow (only comments and the init wrapper differ).
+- **Done in the repo:** CSS in `css/pages/work-v2.css` since 2026-12-28 (first appended to `css/styles.css`), script in `js/work-v2.js`, `workV2Init()` called right after `youIfDirectedInit()`. Both files are the provided ones, unedited, and match the code in Webflow (only comments and the init wrapper differ).
 - **Tested in a simulation** (headless Chrome, saved staging page, Webflow copy vs this branch, at 1920, 1440, 1100, 800 and 390px): no differences in position, size, colours, font size, display or opacity in the projects section and title, across Grid, Load more, one and two filters, All, List and back to Grid. Card reveals, List hover image and "Enter" bubble gave the same results. No new JS errors.
 - **Not tested:** real staging with `?dev=true`, other browsers, real phones, animation smoothness.
 - The code stays in the repo by team decision (exception to the "single-page CSS goes in Webflow page settings" rule).

@@ -1,5 +1,5 @@
 // Work page v2: service filter, Grid / List view, Load more, card reveals and hover.
-// Does nothing on pages without the [data-work] elements. Styles: "WORK PAGE V2" in css/styles.css.
+// Does nothing on pages without the [data-work] elements. Styles: css/pages/work-v2.css (loaded by the /work-v2 page only).
 
 const PAGE = 9; // projects shown before "Load more projects"
 // The rest of the site animates even when a visitor's device asks for reduced motion.
