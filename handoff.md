@@ -53,7 +53,7 @@ Ticket: <link>
 
 ## 2026-12-28 — Review of work-v2 against main
 
-**Repo state:** branch `work-v2`, 3 commits ahead of `main`, 0 behind. Committed locally, not pushed, not merged. `.vscode/settings.json` (Live Server port 5500) left uncommitted on purpose.
+**Repo state:** merged to `main` and pushed (`7028b09`, 2026-12-28), live through jsDelivr. Later commits on `main` only touch `.vscode/settings.json` and this log.
 
 ### ✅ Done — Code review: redundancy, slop, new code
 - Read the full code diff (`css/styles.css` is identical to `main`) and checked it against the Webflow page "Work v2" and its staging copy.
@@ -68,14 +68,42 @@ Ticket: <link>
 - Tested the published staging HTML with the local JS/CSS (Chromium, tracking scripts removed): filter counts, Load more to 24, Grid / List, bubble on a loaded card, filter and layout at phone width, bubble on all 16 `/blog` areas.
 - Final check before commit: full diff read, syntax fine, branch level with `origin/work-v2` and 0 behind `main`. Also passed on the staging HTML (Chromium): submitting the filter form sends nothing, the filter survives the Back button, tablet width (768px). Not tested: Safari, Firefox, sliders with the new bubble code.
 - "Work v2" metadata in Webflow (saved, not published): SEO title "Work | Forwwward", description, share title/description copied from SEO, the site's share image, and a `CollectionPage` JSON-LD with all 26 projects shown on the page. Slug and page name unchanged.
+- After the merge: live JS/CSS match `main`; bubble and "Swipe" label work on production `/`, `/services` and `/work` (Chromium). The Webflow pages were swapped outside this session: the new page is now "Work" at `/work`, the old one is a draft at `/work-bk`. New `/work` works on staging; production Webflow is not published yet.
 - **Open:**
-  - Until `work-v2` is merged, plain staging `/work-v2` has no page CSS or JS from this repo (`css/pages/work-v2.css` is a 404 on jsDelivr): radio dots show on the filter buttons. Use `?dev=true` with Live Server to see it styled.
-  - When the "Work v2" slug changes, also change `url` in its JSON-LD (now `/work-v2`).
+  - The new page's JSON-LD `url` still says `/work-v2`; it should be `/work`. Comments in `js/work-v2.js` and `css/pages/work-v2.css` also name the old address.
   - The project list in the JSON-LD is typed by hand, as on `/work`: update it when projects are added. `/work` itself is missing Remynd, Plann and GoPlaces, and the `/services` JSON-LD still has `url` `/services-v2`.
   - Filter button order: sorting by name does not save through the Webflow API (conflict error). Set it in the Designer on the services list if wanted.
   - Merge `work-v2` and publish Webflow together: the new markup needs the new CSS and JS. "Work v2" is not a draft, so a production publish makes `/work-v2` public.
   - "Blog v2" still has its own custom filter in its page code.
   - Clean-up of `js/work-v2.js`: reduced-motion flag is off while the page CSS respects the setting; duplicate helpers and unreachable fallbacks.
+
+### 🟡 Published to staging only — Blog v2 filter, search and "Older articles" moved to Finsweet
+- Page "Blog v2" (Webflow): the custom filter script is gone. The filter row is now a form ("Blog Filter Form") like the one on Work: "All" clears the service, services are checkboxes from the Project Services collection (several can be on), search covers title + service.
+- Finsweet attributes: list = `load=more`, `itemsperpage=11`, `loadcount=9`. CSS hides the 2 latest while nothing is filtered, so 9 show. No Webflow pagination: all articles are in the page (limit 100).
+- Each card has a hidden copy of the title (`fs-list-field="title"`) for the search, because the reveal splits the visible title into lines.
+- Page code kept: hero/tag/title styles, nav hide/show, temporary card links and short dates. Added: Finsweet v2 loader and a small observer that calls `ScrollTrigger.refresh()` when the list changes.
+- Behaviour changes: service order comes from the CMS (Brand, Intelligent, AI on Work); the count reads "Articles found: 4"; search matches the exact phrase, not separate words; phone no longer centres the tapped pill; focus no longer jumps to the first new card.
+- Published to staging on 28 Dec 2026, 16:01 UTC (no custom domains) and tested on the real page in Chromium at 1440 and 390 px. Not tested in Safari or Firefox.
+- ⚠️ During this work someone else renamed the page to "Blog" (`/blog`) and moved the old blog to draft `/blog-bk`, then published staging (15:50 UTC, before this rebuild was finished). Production still has the old blog (published 18 Dec). `noindex` is now removed, see below.
+- Published card links are still `#` and are filled by the temporary script, although Webflow shows "Current Blog Post" as set.
+- ✅ Links to the retired pages re-pointed in Webflow (navbar, mobile menu, footer, HP Hero 1, two service-card components, 404, Password page, and 29 links on 12 locked/draft pages): Work → `/work`, Blog → `/blog`; retired Home/Services/Studio targets on the Password and draft pages also go to the current pages. Published to staging only, 28 Dec 2026 16:30 UTC. Re-check on staging: 61 pages return 200, no broken internal pages, no link to an old page. The 18 locked `/misc` pages return the password screen, so their own links were checked in Webflow, not on staging.
+- Published to staging only, 28 Dec 2026 16:34 UTC, and re-checked (no broken internal links or missing sections): Facebook share button on the Blog Posts template now uses `#` like its twin (was `javascript:fbshareCurrentPage()`; `js/share.js` does the sharing on click); Password page footer no longer uses staging URLs: Talent and Team → `/studio#fwd-team`, Testimonials → `/#fwd-testimonials`, Process → `/studio#fwd-process`, Industries → Services.
+- Found, not changed: "See live project" on `/work/westcode` has no address (needs the project URL).
+- ✅ `noindex` removed from the new Blog page: the tag in its head code, and Webflow's sitemap setting, which was off and added a second tag. The new Work page had neither. Saved in Webflow, NOT published yet: staging still shows both tags.
+- Next: publish Webflow (staging, then production); the `blog-v2` branch still has the old filter (`allArticles()` in `js/blog-v2.js` and its CSS) and must be updated before merging.
+
+### ✅ Done — Review of `blog-v2` (branch and Webflow page "Blog v2"); nothing changed
+- Branch `origin/blog-v2` (`e2a8b53`): 1 commit on top of `0872d27`, behind `main`. Trial merge: conflicts in `js/script-loader.js` (keep both the Work v2 and Blog v2 lines) and `handoff.md`.
+- The same CSS/JS is also still inline in the Webflow page. While it is there, `blogV2Init()` stops at its `data-ready` check, and `css/pages/blog-v2.css` is not loaded by the page.
+- Tested on staging HTML (Chromium): live version, and merged code with the inline copy removed. Filter, search, "Older articles", nav and "Enter" bubble work. Phone: filter and layout checked. Not tested: Safari, Firefox.
+- **Open:**
+  - Filter, search and "Older articles" are custom JS (about 120 lines); `/blog` and `/work` use Finsweet.
+  - Nav hide/show is custom JS because the page lacks the Webflow interaction that `/blog` and `/work` have.
+  - All 16 article cards have `href="#"` in Webflow; an inline "temporary" script fills in links and short dates.
+  - Launch: `noindex` tag, no JSON-LD (old `/blog` schema lists 11 of 14 posts), generic SEO description. The page is not a draft, so a production publish makes `/blog-v2` public.
+  - Swapping the Blog pages will break "Blog" links the same way the Work swap did (links follow the page, not the slug).
+  - The hero title's full stop is cut off at 768px wide with a visible scrollbar.
+- `origin/work-v2` has a newer commit, `311760c` (rounded corner reveals), not in `main`.
 
 ## 2026-12-28 — Work v2 CSS moved to its own page file
 
