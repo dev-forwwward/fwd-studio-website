@@ -1,0 +1,168 @@
+/*
+* BLOG PAGE V2
+* Page: /blog-v2. Script: js/blog-v2.js. Base styles of these classes live in Webflow.
+* Loaded only by the /blog-v2 page (Webflow page settings > Custom code), not by css/styles.css.
+*/
+
+/* Hero: connecting lines and dots (inline SVG, positions in %) */
+.fwd-blog-v2-hero-lines svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+[data-hero="lines"] {
+  z-index: 0;
+  stroke: var(--neutral--300);
+  stroke-width: 1;
+}
+[data-hero="dots"] {
+  z-index: 2;
+  fill: currentColor;
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+[data-hero="dots"] rect {
+  fill: var(--neutral--500);
+  transform: translate(-3px, -3px);
+}
+[data-hero="dots"] text {
+  transform: translate(8px, 4px);
+}
+[data-hero="dots"].is-end text {
+  text-anchor: end;
+  transform: translate(-8px, 4px);
+}
+[data-hero="dots"] text.is-name {
+  text-anchor: start;
+  transform: none;
+}
+[data-hero="dots"] .is-on {
+  fill: var(--black);
+}
+
+/* Hero: cover positions, in the order of the CMS list */
+.fwd-blog-v2-hero-cover:nth-child(1) { left: 17%; top: 12%; width: 16%; }
+.fwd-blog-v2-hero-cover:nth-child(2) { left: 10%; top: 26%; width: 9%; }
+.fwd-blog-v2-hero-cover:nth-child(3) { left: 39%; top: 24%; width: 9%; }
+.fwd-blog-v2-hero-cover:nth-child(4) { left: 63%; top: 11%; width: 15%; }
+.fwd-blog-v2-hero-cover:nth-child(5) { left: 54%; top: 42%; width: 9%; }
+.fwd-blog-v2-hero-cover:nth-child(6) { left: 82%; top: 28%; width: 10%; }
+@media (min-width: 768px) and (max-width: 1279px) {
+  [data-hero="dots"] text.is-name { transform: translate(-32px, 0); }
+}
+@media (min-width: 768px) and (max-width: 991px) {
+  .fwd-blog-v2-hero-cover:nth-child(1) { width: 20%; }
+  .fwd-blog-v2-hero-cover:nth-child(2) { width: 14%; }
+  .fwd-blog-v2-hero-cover:nth-child(3) { width: 14%; }
+  .fwd-blog-v2-hero-cover:nth-child(4) { width: 20%; }
+  .fwd-blog-v2-hero-cover:nth-child(5) { left: 52%; width: 12%; }
+  .fwd-blog-v2-hero-cover:nth-child(6) { width: 15%; }
+}
+@media (max-width: 767px) {
+  .fwd-blog-v2-hero-cover:nth-child(1) { left: 0; top: 0; width: 38%; }
+  .fwd-blog-v2-hero-cover:nth-child(2) { left: 5%; top: 49%; width: 27%; }
+  .fwd-blog-v2-hero-cover:nth-child(3) { left: 50%; top: 0; width: 27%; }
+  .fwd-blog-v2-hero-cover:nth-child(4) { left: 70%; top: 27%; width: 30%; }
+  .fwd-blog-v2-hero-cover:nth-child(5) { left: 48%; top: 58%; width: 30%; }
+  .fwd-blog-v2-hero-cover:nth-child(6) { left: 71%; top: 80%; width: 27%; }
+}
+/* Large phones: taller drawing and smaller covers, so they don't overlap */
+@media (min-width: 440px) and (max-width: 767px) {
+  .fwd-blog-v2-hero-map { height: 28rem; }
+  .fwd-blog-v2-hero-cover:nth-child(1) { width: 30%; }
+  .fwd-blog-v2-hero-cover:nth-child(2) { width: 22%; }
+  .fwd-blog-v2-hero-cover:nth-child(3) { width: 22%; }
+  .fwd-blog-v2-hero-cover:nth-child(4) { width: 24%; }
+  .fwd-blog-v2-hero-cover:nth-child(5) { width: 24%; }
+  .fwd-blog-v2-hero-cover:nth-child(6) { width: 22%; }
+}
+
+/* Service tag icons: square = Brand Systems (default) */
+.fwd-blog-v2-tag-icon[data-service="ai-strategy-scaling"] {
+  border-radius: 50%;
+  background-color: #3300ff;
+}
+.fwd-blog-v2-tag-icon[data-service="intelligent-experiences"] {
+  border-radius: 50%;
+  background: linear-gradient(to bottom, var(--black) 50%, var(--lime) 50%);
+}
+
+/* Card title underline on hover and keyboard focus */
+.fwd-blog-v2-card-title {
+  text-decoration: underline transparent 1px;
+  text-underline-offset: 4px;
+  transition: text-decoration-color 250ms ease;
+}
+.fwd-blog-v2-card-link:hover .fwd-blog-v2-card-title,
+.fwd-blog-v2-card-link:focus-visible .fwd-blog-v2-card-title {
+  text-decoration-color: currentColor;
+}
+
+/* All articles: what shows before the script runs (skip the 2 latest, then 9) */
+[data-blog="list"]:not([data-ready]) > :nth-child(-n + 2),
+[data-blog="list"]:not([data-ready]) > :nth-child(n + 12),
+[data-blog="empty"]:not([data-ready]),
+[data-blog="articles"] [hidden],
+[data-blog="status"]:empty {
+  display: none !important;
+}
+
+/* Filter pills: the x appears on selected services.
+   Transitions and focus styles match css/pages/work-v2.css. */
+[data-blog="filters"] {
+  scrollbar-width: none;
+}
+[data-blog="filters"]::-webkit-scrollbar {
+  display: none;
+}
+[data-blog="filters"] .fwd-work-v2-pill {
+  transition: background-color 200ms ease, border-color 200ms ease, color 200ms ease, padding 200ms ease;
+}
+[data-blog="filters"] .fwd-work-v2-pill-remove {
+  transition: width 200ms ease, margin 200ms ease, opacity 200ms ease;
+}
+[data-blog="filters"] .is-active .fwd-work-v2-pill-remove {
+  width: 1rem;
+  margin-right: 0.5rem;
+  opacity: 1;
+}
+[data-blog="articles"] button:focus-visible {
+  outline: 2px solid var(--black);
+  outline-offset: 2px;
+}
+[data-blog="filters"] .fwd-work-v2-pill:focus-visible {
+  outline: 2px solid var(--black);
+  outline-offset: -4px;
+}
+[data-blog="filters"] .fwd-work-v2-pill.is-active:focus-visible {
+  outline-color: var(--white);
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-blog="filters"] .fwd-work-v2-pill,
+  [data-blog="filters"] .fwd-work-v2-pill-remove {
+    transition: none;
+  }
+}
+
+/* Search field (the input sits in an embed) */
+[data-blog="search"] {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  appearance: none;
+}
+[data-blog="search"]::placeholder {
+  color: var(--neutral--500);
+  opacity: 1;
+}
+[data-blog="search"]::-webkit-search-cancel-button {
+  cursor: pointer;
+}

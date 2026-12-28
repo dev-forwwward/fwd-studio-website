@@ -51,6 +51,25 @@ Ticket: <link>
 
 ---
 
+## 2026-12-28 — Blog v2 code moved from Webflow to the repo
+
+**Repo state:** branch `blog-v2` (from `main` at `0872d27`), one commit, local only, not pushed or merged. Branch `work-v2` is separate and unchanged. Nothing changed in Webflow (read only).
+
+### 🟡 In progress — Move `/blog-v2` page custom code into the repo
+- Source: saved page settings of `/blog-v2` (page `6b2bfc199917b4a37d5e7cca`), head and footer, read through the Webflow API on 2026-12-28 (not the published page). Version check passed: head has "Large phones: taller drawing and smaller covers", footer has `function centre(pill)`. No registered scripts on the page.
+- `css/pages/blog-v2.css`: all head CSS, rules unchanged, except the filter pills, which now match `css/pages/work-v2.css` (on branch `work-v2`): transitions 200ms (was 250ms) with `padding` added and `margin` instead of `margin-right`; pill focus outline `-4px` offset, white on an active pill; no transitions under `prefers-reduced-motion`. The general `[data-blog="articles"] button:focus-visible` rule is kept for the other buttons. Left out: the `noindex` meta tag.
+- `js/blog-v2.js`: `blogV2Init()` runs the nav hide/show and All articles scripts only if `[data-blog="articles"]` exists, and returns early if `[data-blog="list"]` already has `data-ready` (so it stays idle while the old copy is still in Webflow). Logic copied unchanged. Left out: the "temporary: card links and short dates" block.
+- `js/script-loader.js`: import + `blogV2Init()` right after `youIfDirectedInit()` (before `revealsInit()`).
+- `css/styles.css` not touched. No `data-` attributes renamed. `CLAUDE.md` and `.claude/settings.json` from `work-v2` not copied (the "Page-specific code" rule was followed anyway).
+- **Tested** in headless Chrome against mock markup (15 cards, 3 services; scratchpad only): initial view skips the 2 latest and shows 9; pills filter and combine; "Older articles" adds cards and focuses the first new one; accent-insensitive search; empty state; Clear; a second `blogV2Init()` call returns early; nav transform set. **Not tested:** the real page, the CSS, phones, other browsers.
+- **Next:**
+  1. Webflow > Blog v2 > page settings > Custom code: save a copy of both boxes. Head: keep the `noindex` tag, replace the `<style>` with the CSS loader (`css/pages/blog-v2.css`, `?dev=true` → `127.0.0.1:5500`). Footer: keep only the "temporary: card links and short dates" script. Publish to **staging only**.
+  2. Test with Live Server and `?dev=true`. Without `?dev=true`, staging has no blog-v2 JS/CSS until this branch is merged (it loads `@latest` = `main`).
+  3. After the user's OK: merge, check staging without `?dev=true`.
+- **Open:** the "temporary" footer block stays in Webflow until the Designer sets the card link (Current Blog Post) and the short date format. The `noindex` tag must be removed at launch.
+
+---
+
 ## 2026-12-18 — Navbar reveal conflict check
 
 **Repo state:** branch `main`, uncommitted changes from earlier work (not from this task). No code changes in this task; Webflow only read, nothing edited.
