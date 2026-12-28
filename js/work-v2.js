@@ -79,7 +79,11 @@ export function workV2Init() {
     var none = function () {};
     if (calm.matches || !window.IntersectionObserver) return { watch: none, finish: none };
     var waiting = new Set(), queue = [], ready = false;
-    var CLOSED = 'inset(0% 100% 0% 0%)', OPEN = 'inset(0% 0% 0% 0%)';
+    // The wipe follows the element's own rounded corners, so its moving edge is rounded too
+    var clip = function (node, right) {
+      var radius = getComputedStyle(node).borderRadius;
+      return 'inset(0% ' + right + ' 0% 0%' + (radius ? ' round ' + radius : '') + ')';
+    };
     var image = function (el) { return el.querySelector('.fwd-work-v2-card-media') || el; };
     var texts = function (el) {
       var link = el.querySelector('.fwd-work-v2-card-link');
@@ -97,7 +101,7 @@ export function workV2Init() {
       items.forEach(function (el) {
         waiting.add(el);
         el.revealed = false;
-        image(el).style.clipPath = CLOSED;
+        image(el).style.clipPath = clip(image(el), '100%');
         texts(el).forEach(function (text) { text.style.opacity = '0'; });
         if (ready) observer.observe(el);
         else queue.push(el);
@@ -117,7 +121,8 @@ export function workV2Init() {
       var start = function () {
         if (el.revealed) return; // finished meanwhile by a filter or view change
         el.revealed = true;
-        show(image(el), { clipPath: CLOSED }, { clipPath: OPEN }, 1000, delay);
+        var media = image(el);
+        show(media, { clipPath: clip(media, '100%') }, { clipPath: clip(media, '0%') }, 1000, delay);
         texts(el).forEach(function (text, i) {
           show(text, { opacity: 0, transform: 'translateY(8%)' }, { opacity: 1, transform: 'none' }, 1500, delay + 200 + i * 100);
         });

@@ -51,6 +51,21 @@ Ticket: <link>
 
 ---
 
+## 2026-12-28 — Rounded corners on Work cards
+
+**Repo state:** branch `work-v2` (same commit as `main`, `7028b09`), uncommitted changes in `js/work-v2.js`, `docs/reveals.md` and this file. Not committed or pushed.
+
+### 🟡 In progress — Work card reveal ignores rounded corners
+- Webflow (per the patch this came from, not re-checked): `.fwd-work-v2-card-media` and `.fwd-blog-v2-card-media` now have a 1rem radius, like the site's other card images (published to staging).
+- The Work card wipe used a square `clip-path`, so its moving edge was square until the end. It now uses the element's own `border-radius` (`clip()` in `cardReveals()`, replacing the `CLOSED` / `OPEN` constants). Applied from `work-reveal-rounded-corners.patch` with two changes: `round` is only added when a radius is found (an empty value would make the clip-path invalid, so the card would not hide and the wipe would not play), and `play()` looks the image up once.
+- No duplicate code: `reveals.js` wipes by moving wrappers (`xPercent`), not `clip-path`; `work-v2.js` is the only `clip-path` user.
+- Blog v2 needs no change: it uses `.fwd-image-wrapper`, which moves the rounded wrapper itself.
+- Checked in headless Chrome: the file parses; `clip()` gives valid values for a 1rem radius, a mixed radius (`16px 4px`), no radius and an empty value; frozen halfway the wipe keeps its radius (`inset(0% 50% 0% 0% round 16px)`). The patch author also compared old and new wipe frozen mid-way on staging (Chrome, desktop). Not run on the real page with this file.
+- **Open:** user commits; push `work-v2`, test with `?dev=true` (cards wipe in with a rounded right edge, also after Grid / List), then merge to `main`. Safari and a phone not checked.
+- **Heads-up:** `blog-v2` is 3 commits behind `main` and both add a line after `youIfDirectedInit()` in `js/script-loader.js` and a top entry here: expect a small merge conflict in both files.
+
+---
+
 ## 2026-12-28 — Review of work-v2 against main
 
 **Repo state:** branch `work-v2`, 3 commits ahead of `main`, 0 behind. Committed locally, not pushed, not merged. `.vscode/settings.json` (Live Server port 5500) left uncommitted on purpose.
