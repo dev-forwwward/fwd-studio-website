@@ -1,44 +1,27 @@
-// Work page v2: service filter, Grid / List view, Load more, card reveals and hover.
+// Work page v2: Grid / List view, card reveals and hover.
+// The filter and Load more are Finsweet Attributes, set up in Webflow as on /work.
 // Does nothing on pages without the [data-work] elements. Styles: css/pages/work-v2.css (loaded by the /work-v2 page only).
 
-const PAGE = 9; // projects shown before "Load more projects"
 // The rest of the site animates even when a visitor's device asks for reduced motion.
 // Same here, for consistency: set to true to skip this page's animations for them.
 const RESPECT_REDUCED_MOTION = false;
 
 export function workV2Init() {
   var get = function (name) { return document.querySelector('[data-work="' + name + '"]'); };
-  var chipsRow = get('filters'), list = get('list'),
-      section = get('projects'), more = get('more'), status = get('status'),
-      view = get('view'), preview = get('preview');
-  if (!chipsRow || !list || !section || !more || list.hasAttribute('data-ready')) return;
+  var list = get('list'), section = get('projects'), view = get('view'), preview = get('preview');
+  if (!list || !section) return;
 
   var calm = { matches: RESPECT_REDUCED_MOTION && window.matchMedia('(prefers-reduced-motion: reduce)').matches };
-  var clean = function (text) { return (text || '').replace(/\s+/g, ' ').trim().toLowerCase(); };
-  var key = function (chip) { return clean(chip.getAttribute('data-service')); };
-  var chips = Array.from(chipsRow.querySelectorAll('[data-service]'));
-  var projects = Array.from(list.children); // featured projects live in their own section
   var tile = section.querySelector('.fwd-work-v2-cta');
-  var active = [], shown = PAGE;
+  var cards = Array.from(list.children).concat(tile || []); // cards added by Load more just appear, as on /work
   var wide = window.matchMedia('(min-width: 992px)'); // List view is desktop only
   var wantsList = false;
   var isList = function () { return wantsList && wide.matches; };
   var viewButtons = view ? Array.from(view.querySelectorAll('[data-view]')) : [];
   var hover = rowPreview();
   var reveal = cardReveals();
-  var checkBubble = enterBubble();
 
-  // With several chips on, a project shows if it has ANY of them
-  function results() {
-    if (!active.length) return projects;
-    return projects.filter(function (item) {
-      return Array.from(item.querySelectorAll('.fwd-work-v2-tag')).some(function (tag) {
-        return active.indexOf(clean(tag.textContent)) > -1;
-      });
-    });
-  }
-
-  // Quick swap after a filter or view change
+  // Quick swap to Grid view
   function fadeIn(items) {
     if (calm.matches) return;
     items.forEach(function (item) {
@@ -60,77 +43,38 @@ export function workV2Init() {
     });
   }
 
-  function render() {
-    var items = results(), filtering = active.length > 0, listing = isList();
+  // The list changed: show every card, and let scroll animations recalculate for the new page height
+  function refresh() {
     hover.hide();
-    var next = items.slice(0, shown), now = Array.from(list.children);
-    // Load more only appends, so the page stays where the visitor was reading
-    if (now.every(function (item, i) { return item === next[i]; })) list.append.apply(list, next.slice(now.length));
-    else list.replaceChildren.apply(list, next);
-    list.setAttribute('data-ready', '');
-    more.hidden = items.length <= shown;
-    section.classList.toggle('is-filtered', filtering);
+    reveal.finish();
+    window.ScrollTrigger.refresh();
+  }
+
+  function setView() {
+    var listing = isList();
     section.classList.toggle('is-list', listing);
     viewButtons.forEach(function (button) {
       var on = (button.getAttribute('data-view') === 'list') === listing;
       button.classList.toggle('is-active', on);
       button.setAttribute('aria-pressed', String(on));
     });
-    if (listing) hover.load(items.slice(0, shown));
-    chips.forEach(function (chip) {
-      var on = key(chip) === 'all' ? !filtering : active.indexOf(key(chip)) > -1;
-      chip.classList.toggle('is-active', on);
-      chip.setAttribute('aria-pressed', String(on));
-    });
-    // Page height changed: let scroll animations recalculate
-    if (window.ScrollTrigger && window.ScrollTrigger.refresh) window.ScrollTrigger.refresh();
-    else window.dispatchEvent(new Event('resize'));
-    checkBubble();
-    return items.length;
+    refresh();
   }
-
-  chips.forEach(function (chip) {
-    chip.addEventListener('click', function () {
-      var service = key(chip), at = active.indexOf(service);
-      if (service === 'all') active = [];
-      else if (at > -1) active.splice(at, 1); // the cross: take this filter out
-      else active.push(service);
-      shown = PAGE;
-      var total = render();
-      reveal.finish();
-      fadeIn(Array.from(list.children));
-      if (status) status.textContent = total + (total === 1 ? ' project' : ' projects');
-      chip.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-    });
-  });
-
-  more.addEventListener('click', function (event) {
-    if (!event.target.closest('button')) return;
-    var first = shown;
-    shown += PAGE;
-    render();
-    var added = Array.from(list.children).slice(first);
-    if (isList()) riseIn(added);
-    else reveal.watch(added);
-    var link = added[0] && added[0].querySelector('a');
-    if (link) link.focus({ preventScroll: true });
-  });
 
   viewButtons.forEach(function (button) {
     button.addEventListener('click', function () {
       var next = button.getAttribute('data-view') === 'list';
       if (next === wantsList) return;
       wantsList = next;
-      shown = PAGE;
-      render();
-      reveal.finish();
+      setView();
       (isList() ? riseIn : fadeIn)(Array.from(list.children));
     });
   });
-  wide.addEventListener('change', function () { if (wantsList) { render(); reveal.finish(); } });
+  wide.addEventListener('change', function () { if (wantsList) setView(); });
+  new MutationObserver(refresh).observe(list, { childList: true }); // Finsweet's filter and Load more
 
   // Card reveal on scroll: same wipe, timing and easing as the site's image reveals (reveals.js).
-  // It lives here because cards come and go with the filter and Load more.
+  // It lives here because cards come and go with the filter.
   function cardReveals() {
     var none = function () {};
     if (calm.matches || !window.IntersectionObserver) return { watch: none, finish: none };
@@ -173,7 +117,6 @@ export function workV2Init() {
       var start = function () {
         if (el.revealed) return; // finished meanwhile by a filter or view change
         el.revealed = true;
-        checkBubble();
         show(image(el), { clipPath: CLOSED }, { clipPath: OPEN }, 1000, delay);
         texts(el).forEach(function (text, i) {
           show(text, { opacity: 0, transform: 'translateY(8%)' }, { opacity: 1, transform: 'none' }, 1500, delay + 200 + i * 100);
@@ -185,9 +128,9 @@ export function workV2Init() {
       setTimeout(start, 1000); // never keep a card hidden for a slow image
     }
 
-    // Filter or view change: show everything at once
+    // Filter, Load more or view change: show everything at once
     function finish() {
-      projects.concat(tile || []).forEach(function (el) {
+      cards.forEach(function (el) {
         waiting.delete(el);
         observer.unobserve(el);
         el.revealed = true;
@@ -210,22 +153,20 @@ export function workV2Init() {
   // List view hover: an image trails the cursor vertically, and each new
   // project slides over the last one, following the direction of travel
   function rowPreview() {
-    var none = function () {};
-    if (!preview) return { load: none, hide: none };
+    if (!preview) return { hide: function () {} };
     var images = new Map(), current = null, pointerY = 0, moveTo = null;
     var time = function (seconds) { return calm.matches ? 0 : seconds; };
 
-    function load(items) {
-      items.forEach(function (item) {
-        var source = item.querySelector('.fwd-work-v2-card-img');
-        if (!source || images.has(item)) return;
-        var image = new Image();
-        image.alt = '';
-        image.sizes = '384px';
-        if (source.srcset) image.srcset = source.srcset;
-        image.src = source.src;
-        images.set(item, image);
-      });
+    function load(item) {
+      var source = item.querySelector('.fwd-work-v2-card-img');
+      if (!source || images.has(item)) return images.get(item);
+      var image = new Image();
+      image.alt = '';
+      image.sizes = '384px';
+      if (source.srcset) image.srcset = source.srcset;
+      image.src = source.src;
+      images.set(item, image);
+      return image;
     }
 
     // Centred on the cursor, but always inside the section
@@ -243,7 +184,7 @@ export function workV2Init() {
     }
 
     function show(item) {
-      var image = images.get(item), gsap = window.gsap;
+      var image = load(item), gsap = window.gsap;
       if (!image || !gsap || !gsap.quickTo || item === current) return;
       var rows = Array.from(list.children);
       var down = !current || rows.indexOf(item) > rows.indexOf(current);
@@ -278,33 +219,8 @@ export function workV2Init() {
     list.addEventListener('pointermove', function (event) { pointerY = event.clientY; follow(); });
     list.addEventListener('pointerleave', hide);
     window.addEventListener('scroll', follow, { passive: true });
-    return { load: load, hide: hide };
+    return { hide: hide };
   }
 
-  // Lime "Enter" bubble over project images: the site's own cursor (main.js moves it).
-  // Goes by mouse position, not hover events: an image still wiping in ignores those.
-  // Also covers cards added by the filter and Load more, and cards scrolled under a still mouse.
-  function enterBubble() {
-    var bubble = document.querySelector('.fwd-cursor'), mouse = null, on = false;
-
-    function check() {
-      if (!bubble) return;
-      var under = mouse && document.elementFromPoint(mouse.x, mouse.y);
-      var card = under && under.closest('.fwd-work-v2-item');
-      var box = card && card.revealed !== false && card.querySelector('.fwd-work-v2-card-media').getBoundingClientRect();
-      var over = !!box && mouse.x >= box.left && mouse.x < box.right && mouse.y >= box.top && mouse.y < box.bottom;
-      if (over !== on) bubble.classList.toggle('hovering', on = over);
-    }
-
-    document.addEventListener('pointermove', function (event) {
-      mouse = event.pointerType === 'mouse' ? { x: event.clientX, y: event.clientY } : null;
-      check();
-    });
-    document.documentElement.addEventListener('pointerleave', function () { mouse = null; check(); });
-    window.addEventListener('scroll', check, { passive: true });
-    return check;
-  }
-
-  render();
-  reveal.watch(Array.from(document.querySelectorAll('.fwd-work-v2-item.is-featured')).concat(Array.from(list.children), tile || []));
+  reveal.watch(Array.from(document.querySelectorAll('.fwd-work-v2-item.is-featured')).concat(cards));
 }

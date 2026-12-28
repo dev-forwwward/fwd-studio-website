@@ -226,7 +226,6 @@ export function mainInit() {
     // Cursor size increase on hover
     let ball = cursor;
     let cursorDefaultText = "Enter";
-    let hoverAreas = document.querySelectorAll(".fwd-hover-area");
 
     mouseFollowerInit();
 
@@ -234,8 +233,6 @@ export function mainInit() {
     let swiperHoverText = "Swipe";
 
     function mouseFollowerInit() {
-
-        hoverAreas = document.querySelectorAll(".fwd-hover-area");
 
         window.addEventListener("mousemove", (e) => {
             gsap.to(cursor, {
@@ -248,41 +245,47 @@ export function mainInit() {
             });
         });
 
-        if (hoverAreas) {
-            cursorHoverListener(hoverAreas);
-        }
+        cursorHoverListener();
     }
 
-    function cursorHoverListener(elements) {
-        elements.forEach((area) => {
-            // on entering hover area
-            area.addEventListener("mouseenter", (e) => {
-                ball.classList.add("hovering");
+    // Listens on the document (capture phase, as mouseenter doesn't bubble), so it also
+    // covers areas added after page load, e.g. projects brought in by Load more
+    function cursorHoverListener() {
+        const isHoverArea = (el) => el instanceof Element && el.matches(".fwd-hover-area");
 
-                if (area.classList.contains("swiper-slide")) {
-                    cursor.querySelector(".fwd-cursor-text").innerHTML = swiperHoverText;
-                }
+        // on entering hover area
+        document.addEventListener("mouseenter", (e) => {
+            const area = e.target;
+            if (!isHoverArea(area)) return;
 
-                if (area.parentNode.getAttribute("locked") == "1") {
-                    area.classList.add("locked");
-                    cursor
-                        .querySelector(".fwd-cursor-text")
-                        .classList.add("smaller-text");
-                    cursor.querySelector(".fwd-cursor-text").innerHTML =
-                        "Password Protected";
-                }
-            });
+            ball.classList.add("hovering");
 
-            // on leaving hover area
-            area.addEventListener("mouseleave", (e) => {
-                ball.classList.remove("hovering");
-                area.classList.remove("locked");
+            if (area.classList.contains("swiper-slide")) {
+                cursor.querySelector(".fwd-cursor-text").innerHTML = swiperHoverText;
+            }
+
+            if (area.parentNode.getAttribute("locked") == "1") {
+                area.classList.add("locked");
                 cursor
                     .querySelector(".fwd-cursor-text")
-                    .classList.remove("smaller-text");
-                cursor.querySelector(".fwd-cursor-text").innerHTML = cursorDefaultText;
-            });
-        });
+                    .classList.add("smaller-text");
+                cursor.querySelector(".fwd-cursor-text").innerHTML =
+                    "Password Protected";
+            }
+        }, true);
+
+        // on leaving hover area
+        document.addEventListener("mouseleave", (e) => {
+            const area = e.target;
+            if (!isHoverArea(area)) return;
+
+            ball.classList.remove("hovering");
+            area.classList.remove("locked");
+            cursor
+                .querySelector(".fwd-cursor-text")
+                .classList.remove("smaller-text");
+            cursor.querySelector(".fwd-cursor-text").innerHTML = cursorDefaultText;
+        }, true);
     }
 
     //--hover area

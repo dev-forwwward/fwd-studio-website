@@ -18,7 +18,7 @@ import { workV2Init } from './work-v2.js';
 
 mainInit();
 youIfDirectedInit(); // right after mainInit: independent of the other modules, so a throw in one of them can't stop it
-workV2Init(); // early for the same reason: an error in a later module can't stop the filter
+workV2Init(); // early for the same reason: an error in a later module can't stop the view toggle or card reveals
 heroShowreelInit();
 projectListInit();
 navigationInit();

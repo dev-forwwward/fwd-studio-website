@@ -6,9 +6,9 @@
 
 /* Default view, 8-card pattern: wide left / 3 cards / wide right / 3 cards */
 @media screen and (min-width: 992px) {
-    .fwd-work-v2-projects:not(.is-filtered):not(.is-list) .fwd-work-v2-item.is-project:nth-child(8n+1) { grid-column: span 2; }
-    .fwd-work-v2-projects:not(.is-filtered):not(.is-list) .fwd-work-v2-item.is-project:nth-child(8n+2) { grid-column-start: 1; }
-    .fwd-work-v2-projects:not(.is-filtered):not(.is-list) .fwd-work-v2-item.is-project:nth-child(8n+5) { grid-column: 2 / span 2; }
+    .fwd-work-v2-filters:not(:has(input:checked)) ~ .fwd-work-v2-projects:not(.is-list) .fwd-work-v2-item.is-project:nth-child(8n+1) { grid-column: span 2; }
+    .fwd-work-v2-filters:not(:has(input:checked)) ~ .fwd-work-v2-projects:not(.is-list) .fwd-work-v2-item.is-project:nth-child(8n+2) { grid-column-start: 1; }
+    .fwd-work-v2-filters:not(:has(input:checked)) ~ .fwd-work-v2-projects:not(.is-list) .fwd-work-v2-item.is-project:nth-child(8n+5) { grid-column: 2 / span 2; }
 }
 /* "Your project?" tile: arrow hover */
 .fwd-work-v2-cta:hover .fwd-work-v2-cta-icon,
@@ -22,30 +22,24 @@
 .fwd-work-v2-title .line,
 .fwd-work-v2-title .word { overflow: visible clip; }
 
-/* Service filter (script: js/work-v2.js) */
-[data-work][hidden] { display: none !important; }
-.w-mod-js [data-work="list"]:not([data-ready]) > :nth-child(n+10) { display: none; }
+/* Service filter and Load more: Finsweet Attributes, set up in Webflow as on /work.
+      Finsweet puts .is-active on the chosen service; "All" is on while no service is */
 .fwd-work-v2-pills { scrollbar-width: none; }
 .fwd-work-v2-pills::-webkit-scrollbar { display: none; }
-
-/* Chips: the cross opens when a service is on */
-.fwd-work-v2-pill { transition: background-color 200ms ease, border-color 200ms ease, color 200ms ease, padding 200ms ease; }
-.fwd-work-v2-pill:focus-visible { outline: 2px solid var(--black); outline-offset: -4px; }
-.fwd-work-v2-pill.is-active:focus-visible { outline-color: var(--white); }
-.fwd-work-v2-pill-remove { transition: width 200ms ease, margin 200ms ease, opacity 200ms ease; }
-.fwd-work-v2-pill-remove svg { flex-shrink: 0; }
-.fwd-work-v2-pill.is-active:not([data-service="all"]) { padding-left: 0.75rem; }
-.fwd-work-v2-pill.is-active .fwd-work-v2-pill-remove { width: 1rem; margin-right: 0.5rem; opacity: 1; }
-
-/* Phone: a tapped chip stops short of the screen edge, with room for its cross */
-@media screen and (max-width: 767px) {
-    .fwd-work-v2-pills { scroll-padding-inline: 3rem; }
-}
+.fwd-work-v2-pill { position: relative; transition: background-color 200ms ease, border-color 200ms ease, color 200ms ease; }
+.fwd-work-v2-pill.w-radio { margin-bottom: 0; }
+.fwd-work-v2-pill.w-radio::before,
+.fwd-work-v2-pill.w-radio::after { content: none; }
+.fwd-work-v2-pill input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.fwd-work-v2-filters:not(:has(input:checked)) [fs-list-element="clear"] { border-color: var(--black); background-color: var(--black); color: var(--white); }
+.fwd-work-v2-pill:is(:focus-visible, :has(:focus-visible)) { outline: 2px solid var(--black); outline-offset: -4px; }
+.fwd-work-v2-pill.is-active:has(:focus-visible),
+.fwd-work-v2-filters:not(:has(input:checked)) [fs-list-element="clear"]:focus-visible { outline-color: var(--white); }
 
 /* Results view: even grid, no "Your project?" tile */
-.fwd-work-v2-projects.is-filtered .fwd-work-v2-cta { display: none; }
+.fwd-work-v2-filters:has(input:checked) ~ .fwd-work-v2-projects .fwd-work-v2-cta { display: none; }
 @media screen and (min-width: 768px) {
-    .fwd-work-v2-projects.is-filtered .fwd-work-v2-card-text { min-height: 3rem; }
+    .fwd-work-v2-filters:has(input:checked) ~ .fwd-work-v2-projects .fwd-work-v2-card-text { min-height: 3rem; }
 }
 /* Grid / List toggle */
 .fwd-work-v2-view-button { transition: background-color 200ms ease, color 200ms ease; }
@@ -107,7 +101,7 @@
     .is-list .fwd-work-v2-card-title { width: 35rem; }
 }
 @media (prefers-reduced-motion: reduce) {
-    .fwd-work-v2-pill, .fwd-work-v2-pill-remove, .fwd-work-v2-view-button, .is-list .fwd-work-v2-card,
+    .fwd-work-v2-pill, .fwd-work-v2-view-button, .is-list .fwd-work-v2-card,
     .is-list .fwd-work-v2-card-title, .is-list .fwd-work-v2-card .fwd-work-v2-card-text,
     .is-list .fwd-work-v2-tags, .is-list .fwd-work-v2-row-arrow { transition: none; }
 }

@@ -51,6 +51,32 @@ Ticket: <link>
 
 ---
 
+## 2026-12-28 — Review of work-v2 against main
+
+**Repo state:** branch `work-v2`, 3 commits ahead of `main`, 0 behind. Committed locally, not pushed, not merged. `.vscode/settings.json` (Live Server port 5500) left uncommitted on purpose.
+
+### ✅ Done — Code review: redundancy, slop, new code
+- Read the full code diff (`css/styles.css` is identical to `main`) and checked it against the Webflow page "Work v2" and its staging copy.
+- Ran the branch's JS/CSS on a local copy of the staging page (desktop, Chromium): filter, Load more and Grid / List work. Phone and tablet, Safari and Firefox not checked. All classes used by the code exist in the markup, and no card has a second reveal class.
+- Removed `enterBubble()` from `js/work-v2.js`. The "Enter" bubble now uses the site's own `.fwd-hover-area` handling in `main.js`: the class was added in Webflow to both `.fwd-work-v2-card-media` wrappers on "Work v2" (published to staging). Tested locally in Chromium: hover, scroll, image wiping in, List view, featured cards.
+- `/work-v2` filter and Load more moved from custom JS to Finsweet, one service at a time as on `/work`. The code for both is gone from `js/work-v2.js`; the selected and filtered styles are in `css/pages/work-v2.css`.
+  - Webflow, page "Work v2" (published to staging): "Filter Form" with an "All" button and radios from the Project Services collection (no sort set), pagination of 9 on the project list, Finsweet v2 script in the page head. Old buttons, Load more and status text removed.
+  - Uses Finsweet v2 for both jobs. `/work` pairs a v1 filter (hidden) with v2 Load more; tested together, the v1 filter only covers the first page of projects.
+  - Tested on a local copy with the same markup (Chromium): filter, Load more, both combined, Grid / List, List preview; at phone width, layout and filter.
+- "Enter" bubble fixed for projects added by Load more, on `/work-v2` and `/work`: `js/main.js` now listens for `.fwd-hover-area` on the document instead of binding each element at page load. Tested on local copies of both pages (Chromium), including the "Password Protected" and "Swipe" labels.
+- Published Webflow to staging only (`forwwward-studio-dev.webflow.io`, 2026-12-28 12:19 UTC). Production unchanged (last published 2026-12-18; `/work-v2` is a 404 there).
+- Tested the published staging HTML with the local JS/CSS (Chromium, tracking scripts removed): filter counts, Load more to 24, Grid / List, bubble on a loaded card, filter and layout at phone width, bubble on all 16 `/blog` areas.
+- Final check before commit: full diff read, syntax fine, branch level with `origin/work-v2` and 0 behind `main`. Also passed on the staging HTML (Chromium): submitting the filter form sends nothing, the filter survives the Back button, tablet width (768px). Not tested: Safari, Firefox, sliders with the new bubble code.
+- "Work v2" metadata in Webflow (saved, not published): SEO title "Work | Forwwward", description, share title/description copied from SEO, the site's share image, and a `CollectionPage` JSON-LD with all 26 projects shown on the page. Slug and page name unchanged.
+- **Open:**
+  - Until `work-v2` is merged, plain staging `/work-v2` has no page CSS or JS from this repo (`css/pages/work-v2.css` is a 404 on jsDelivr): radio dots show on the filter buttons. Use `?dev=true` with Live Server to see it styled.
+  - When the "Work v2" slug changes, also change `url` in its JSON-LD (now `/work-v2`).
+  - The project list in the JSON-LD is typed by hand, as on `/work`: update it when projects are added. `/work` itself is missing Remynd, Plann and GoPlaces, and the `/services` JSON-LD still has `url` `/services-v2`.
+  - Filter button order: sorting by name does not save through the Webflow API (conflict error). Set it in the Designer on the services list if wanted.
+  - Merge `work-v2` and publish Webflow together: the new markup needs the new CSS and JS. "Work v2" is not a draft, so a production publish makes `/work-v2` public.
+  - "Blog v2" still has its own custom filter in its page code.
+  - Clean-up of `js/work-v2.js`: reduced-motion flag is off while the page CSS respects the setting; duplicate helpers and unreachable fallbacks.
+
 ## 2026-12-28 — Work v2 CSS moved to its own page file
 
 **Repo state:** branch `work-v2`, committed locally, not pushed, not merged. Nothing changed in Webflow.
