@@ -70,7 +70,7 @@ Ticket: <link>
 - "Work v2" metadata in Webflow (saved, not published): SEO title "Work | Forwwward", description, share title/description copied from SEO, the site's share image, and a `CollectionPage` JSON-LD with all 26 projects shown on the page. Slug and page name unchanged.
 - After the merge: live JS/CSS match `main`; bubble and "Swipe" label work on production `/`, `/services` and `/work` (Chromium). The Webflow pages were swapped outside this session: the new page is now "Work" at `/work`, the old one is a draft at `/work-bk`. New `/work` works on staging; production Webflow is not published yet.
 - **Open:**
-  - The new page's JSON-LD `url` still says `/work-v2`; it should be `/work`. Comments in `js/work-v2.js` and `css/pages/work-v2.css` also name the old address.
+  - Comments in `js/work-v2.js` and `css/pages/work-v2.css` still name the old `/work-v2` address.
   - The project list in the JSON-LD is typed by hand, as on `/work`: update it when projects are added. `/work` itself is missing Remynd, Plann and GoPlaces, and the `/services` JSON-LD still has `url` `/services-v2`.
   - Filter button order: sorting by name does not save through the Webflow API (conflict error). Set it in the Designer on the services list if wanted.
   - Merge `work-v2` and publish Webflow together: the new markup needs the new CSS and JS. "Work v2" is not a draft, so a production publish makes `/work-v2` public.
@@ -90,8 +90,11 @@ Ticket: <link>
 - Published to staging only, 28 Dec 2026 16:34 UTC, and re-checked (no broken internal links or missing sections): Facebook share button on the Blog Posts template now uses `#` like its twin (was `javascript:fbshareCurrentPage()`; `js/share.js` does the sharing on click); Password page footer no longer uses staging URLs: Talent and Team → `/studio#fwd-team`, Testimonials → `/#fwd-testimonials`, Process → `/studio#fwd-process`, Industries → Services.
 - Found, not changed: "See live project" on `/work/westcode` has no address (needs the project URL).
 - ✅ `noindex` removed from the new Blog page: the tag in its head code, and Webflow's sitemap setting, which was off and added a second tag. The new Work page had neither. Published to staging only, 28 Dec 2026 16:37 UTC: both tags are gone and all links still pass.
-- ⚠️ `/blog` is still missing from the staging sitemap although the setting is on. Check `/sitemap.xml` again after the next publish.
-- Next: publish Webflow to production; the `blog-v2` branch still has the old filter (`allArticles()` in `js/blog-v2.js` and its CSS) and must be updated before merging.
+- `/blog` was missing from the staging sitemap right after that publish; it is there since the next one.
+- ✅ New Blog page: `Blog` JSON-LD added (adapted from the old Blog page, all 14 articles) and a specific SEO description. Work JSON-LD `url` corrected to `https://www.forwwward.studio/work`. Published to staging by this session, 28 Dec 2026 16:44 UTC. The article list is typed by hand: update it when articles are added.
+- **Open:** the articles' own schema gives 23 Dec 2026 as `datePublished` on all 14. The Blog Posts template uses "Published On" (Webflow's publish time) instead of the CMS field "Publish Date". The Webflow API refuses schemas with CMS placeholders ("must be valid JSON"), so it has to be changed by hand in the Designer: Blog Posts Template > page settings > Schema markup.
+- ✅ **Production was published on 28 Dec 2026 16:43:58 UTC** (intended, confirmed by Tizu; not done by this session, nor was the staging publish at 16:45:10). The new Blog and Work pages, link fixes, `noindex` removal and schemas are live. Checked after: 60 pages load, no broken internal links, no `noindex`, `/blog` and `/work` serve the new pages.
+- Next: the `blog-v2` branch still has the old filter (`allArticles()` in `js/blog-v2.js` and its CSS) and must be updated before merging.
 
 ### ✅ Done — Review of `blog-v2` (branch and Webflow page "Blog v2"); nothing changed
 - Branch `origin/blog-v2` (`e2a8b53`): 1 commit on top of `0872d27`, behind `main`. Trial merge: conflicts in `js/script-loader.js` (keep both the Work v2 and Blog v2 lines) and `handoff.md`.
