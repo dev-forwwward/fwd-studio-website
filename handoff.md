@@ -51,6 +51,15 @@ Ticket: <link>
 
 ---
 
+## 2026-12-31 — Selected work carousel review (/outstanding-websites)
+
+**Repo state:** branch `main`, this `handoff.md` entry uncommitted. No code or Webflow changes.
+
+### ✅ Done — Loop review of `.fwd-landing-selected-work-section.row-carousel-container`
+- Live page checked in the in-app browser. Both rows loop without a jump: natural wrap observed at 1024px, seam offset 0px by measurement at 375, 768, 1024, 1440 and 2560px, no empty space at any point of the cycle.
+- **Open (minor):** the `.right` row's 25% start offset (`RIGHT_ROW_START_OFFSET`) is lost when the vertical scrollbar appears after the preloader. The width change triggers a rebuild in `js/row-auto-scroll.js`, which restarts both rows at 0. Browsers with overlay scrollbars should not be affected (not tested).
+- **Open (minor):** card widths depend on their lazy images (`flex: 1 1 auto`), so cards can be briefly uneven while images load. Seen once after a resize. Equal widths would need `flex-basis: 0` on `.fwd-carousel-card`; not tested, check against the fixed 326px image width at 991px and below.
+
 ## 2026-12-31 — CookieYes check and modal scroll lock
 
 **Repo state:** branch `main`, clean. Scroll lock committed and pushed to `main`, not live yet (Webflow pins an older commit). No Webflow, GTM or CookieYes changes.
