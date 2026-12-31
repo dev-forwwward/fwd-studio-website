@@ -51,6 +51,23 @@ Ticket: <link>
 
 ---
 
+## 2026-12-31 — CookieYes check and modal scroll lock
+
+**Repo state:** branch `main`, clean. Scroll lock committed and pushed to `main`, not live yet (Webflow pins an older commit). No Webflow, GTM or CookieYes changes.
+
+### ✅ Done — CookieYes inspection, live and staging homepages
+- CookieYes is loaded through GTM (`GTM-KHW94FZT`), not directly in Webflow. The custom cookie button is in Webflow's site head code.
+- Live: banner, Reject All and the custom button's preferences modal work.
+- Staging (`forwwward-studio-dev.webflow.io`): CookieYes throws "Looks like your website URL has changed" and renders nothing, so the custom button has nothing to open. The registered URL does not match the staging domain.
+- Live: GA4, Google Ads, Meta, LinkedIn, Hotjar and Clarity requests start before CookieYes loads. After Reject All and a reload, GA4, Meta, LinkedIn, Hotjar and Clarity still send requests. Hotjar and LinkedIn are hardcoded in Webflow site code. No Google `consent default` command was seen.
+- **Open:** decide how to gate trackers behind consent. Accept All and other pages not tested. Staging not working was judged irrelevant.
+
+### 🟡 In progress — Lock page scroll while the CookieYes modal is open
+- `js/main.js`: the CookieYes block now also watches `.cky-modal` for `cky-modal-open` and calls `lenis.stop()` / `lenis.start()`. The modal body still scrolls through `data-lenis-prevent`.
+- Verified by running the new block inside the live homepage (desktop, 1024px): page stays put when scrolling outside, inside and past the end of the modal; scrolling returns after X, Reject All and Save My Preferences. Not tested: the edited file loaded normally, touch devices, Accept All.
+- With classic scrollbars the page behind shifts about 15px, because `.lenis-stopped` hides the scrollbar.
+- **Open:** update the pinned commit hash in Webflow's site footer code (`script-loader.js` is pinned to `892e4c1`, so a push alone does not reach the live site) and publish.
+
 ## 2026-12-28 — Review of work-v2 against main
 
 **Repo state:** merged to `main` and pushed (`7028b09`, 2026-12-28), live through jsDelivr. Later commits on `main` only touch `.vscode/settings.json` and this log.

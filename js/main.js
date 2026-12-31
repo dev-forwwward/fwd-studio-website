@@ -3,16 +3,30 @@ export function mainInit() {
     const bodyEl = document.querySelector("body");
     const preloaderEL = document.querySelector(".preloader");
 
-    const cookieYesContent = document.querySelector(".cky-preference-body-wrapper");
-    if (cookieYesContent) {
+    // CookieYes preferences modal: let its body scroll natively and lock the page behind it.
+    // CookieYes injects its markup late and marks the open modal with .cky-modal-open.
+    function cookieModalInit() {
+        const cookieYesContent = document.querySelector(".cky-preference-body-wrapper");
+        const cookieModal = cookieYesContent?.closest(".cky-modal");
+        if (!cookieModal) return false;
+
         cookieYesContent.setAttribute("data-lenis-prevent", "true");
-    } else {
+
+        let isLocked = false;
+        const syncScrollLock = () => {
+            const isOpen = cookieModal.classList.contains("cky-modal-open");
+            if (isOpen === isLocked || !window.lenis) return;
+            isLocked = isOpen;
+            isOpen ? window.lenis.stop() : window.lenis.start();
+        };
+        new MutationObserver(syncScrollLock).observe(cookieModal, { attributes: true, attributeFilter: ["class"] });
+        syncScrollLock();
+        return true;
+    }
+
+    if (!cookieModalInit()) {
         const cookieObserver = new MutationObserver(() => {
-            const el = document.querySelector(".cky-preference-body-wrapper");
-            if (el) {
-                el.setAttribute("data-lenis-prevent", "true");
-                cookieObserver.disconnect();
-            }
+            if (cookieModalInit()) cookieObserver.disconnect();
         });
         cookieObserver.observe(document.body, { childList: true, subtree: true });
     }
